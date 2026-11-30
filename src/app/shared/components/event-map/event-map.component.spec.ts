@@ -117,9 +117,8 @@ describe('Mapa interactivo', () => {
       expect(locate).toHaveBeenCalledOnce();
       expect(fixture.componentInstance.locating()).toBe(true);
       deny({ code: 1 } as GeolocationPositionError);
-      await fixture.whenStable();
+      await vi.waitFor(() => expect(fixture.componentInstance.locating()).toBe(false));
       fixture.detectChanges();
-      expect(fixture.componentInstance.locating()).toBe(false);
       expect(fixture.nativeElement.textContent).toContain('Permite el acceso');
       expect(fixture.componentInstance.error()).toBeNull();
     } finally {

@@ -42,9 +42,8 @@ export function nearestCatalogCity(
   let closest: CityResponse | undefined;
   for (const city of cities) {
     const name = city.name.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
-    const center = CITY_CENTERS[name];
-    if (!city.active || city.countryCode !== 'PE' || !center) continue;
-    const [lat, lng] = center;
+    if (!city.active || city.countryCode !== 'PE' || !Object.hasOwn(CITY_CENTERS, name)) continue;
+    const [lat, lng] = CITY_CENTERS[name];
     const halfChord = Math.sin((latitude - lat) * rad / 2) ** 2 +
       Math.cos(latitude * rad) * Math.cos(lat * rad) * Math.sin((longitude - lng) * rad / 2) ** 2;
     const distance = 12742 * Math.asin(Math.min(1, Math.sqrt(halfChord)));
