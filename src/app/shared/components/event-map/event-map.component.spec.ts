@@ -103,25 +103,55 @@ describe('Mapa interactivo', () => {
     await fixture.whenStable();
     await vi.waitFor(() => expect(fixture.componentInstance.ready()).toBe(true));
     fixture.detectChanges();
-    const map = Reflect.get(fixture.componentInstance, 'map') as import('leaflet').Map;
-    const locate = vi.spyOn(map, 'locate').mockReturnValue(map);
+    let deny!: PositionErrorCallback;
+    const locate = vi.fn((_success: PositionCallback, failure: PositionErrorCallback) => { deny = failure; });
     const previous = Object.getOwnPropertyDescriptor(navigator, 'geolocation');
-    Object.defineProperty(navigator, 'geolocation', { configurable: true, value: {} });
+    Object.defineProperty(navigator, 'geolocation', {
+      configurable: true,
+      value: { getCurrentPosition: locate },
+    });
     try {
       expect(locate).not.toHaveBeenCalled();
       fixture.nativeElement.querySelector('[title="Centrar en mi ubicación"]').click();
       fixture.detectChanges();
       expect(locate).toHaveBeenCalledOnce();
       expect(fixture.componentInstance.locating()).toBe(true);
-      map.fire('locationerror', { code: 1, message: 'denied' });
+      deny({ code: 1 } as GeolocationPositionError);
+      await vi.waitFor(() => expect(fixture.componentInstance.locating()).toBe(false));
       fixture.detectChanges();
-      expect(fixture.componentInstance.locating()).toBe(false);
       expect(fixture.nativeElement.textContent).toContain('Permite el acceso');
       expect(fixture.componentInstance.error()).toBeNull();
     } finally {
       if (previous) Object.defineProperty(navigator, 'geolocation', previous);
       else Reflect.deleteProperty(navigator, 'geolocation');
       fixture.destroy();
+    }
+  });
+
+  it('centra el mapa de Explorar cuando el navegador ya autorizó la ubicación', async () => {
+    vi.stubGlobal('navigator', {
+      permissions: { query: vi.fn().mockResolvedValue({ state: 'granted' }) },
+      geolocation: {
+        getCurrentPosition: (resolve: PositionCallback) =>
+          resolve({ coords: { latitude: -8.112, longitude: -79.028, accuracy: 100 } } as GeolocationPosition),
+      },
+    });
+    try {
+      await TestBed.configureTestingModule({
+        imports: [EventMapComponent], providers: [provideRouter([])],
+      }).compileComponents();
+      const fixture = TestBed.createComponent(EventMapComponent);
+      fixture.componentRef.setInput('points', []);
+      fixture.componentRef.setInput('centerOnUser', true);
+      fixture.detectChanges();
+      await vi.waitFor(() => expect(fixture.componentInstance.ready()).toBe(true));
+      fixture.detectChanges();
+      const map = Reflect.get(fixture.componentInstance, 'map') as import('leaflet').Map;
+      expect(map.getCenter().lat).toBeCloseTo(-8.112, 3);
+      expect(map.getCenter().lng).toBeCloseTo(-79.028, 3);
+      fixture.destroy();
+    } finally {
+      vi.unstubAllGlobals();
     }
   });
   it('reutiliza el mapa para confirmar un origen sin crear eventos ficticios', async () => {

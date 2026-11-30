@@ -31,6 +31,8 @@ import { OneToOneServiceCardResponse } from '../../../shared/models/one-to-one-s
 import { SpecialistProfileResponse } from '../../../services/profesionales.service';
 import { resolveAssetUrl } from '../../../shared/utils/asset-url.util';
 import { CityInterestService } from '../../../services/city-interest.service';
+import { BrowserLocationService } from '../../../services/browser-location.service';
+import { nearestCatalogCity } from '../../../shared/models/nearest-city';
 import { ToastService } from '../../../shared/services/toast.service';
 import { NotificationsService } from '../../../services/notifications.service';
 
@@ -67,6 +69,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   private readonly searchService = inject(SearchService);
   private readonly eventosService = inject(EventosService);
   private readonly cityInterestService = inject(CityInterestService);
+  private readonly browserLocation = inject(BrowserLocationService);
   private readonly toastService = inject(ToastService);
 
   // Estados del encabezado.
@@ -102,15 +105,20 @@ export class HeaderComponent implements OnInit, OnDestroy {
   cityInterestSubmitting = signal(false);
   cityInterestError = signal<string | null>(null);
 
-  readonly selectedCityName = computed(() => {
-    const selected = this.filtrosService.filterCity();
-
-    if (selected !== 'Todas') {
-      return selected;
-    }
-
-    return this.filtrosService.cities()[0]?.name ?? 'tu ciudad';
+  readonly interestCities = this.filtrosService.cities;
+  readonly detectingCity = signal(false);
+  readonly locationMessage = signal('');
+  private readonly interestCityId = signal<number | null>(null);
+  private readonly detectedCity = computed(() => {
+    const position = this.browserLocation.position();
+    return position ? nearestCatalogCity(this.interestCities(), position) : undefined;
   });
+  readonly interestCity = computed(() =>
+    this.interestCities().find(city => city.id === this.interestCityId()) ??
+    this.filtrosService.getCityByName(this.filtrosService.filterCity()) ??
+    this.detectedCity()
+  );
+  readonly selectedCityName = computed(() => this.interestCity()?.name ?? 'Tu ciudad');
 
   navLinks = [
     { label: 'Explorar', path: '/explorar' },
@@ -209,6 +217,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
     if (this.isBrowser) {
       window.addEventListener('oona:open-filter', this.openFilterListener);
+      void this.browserLocation.detectIfGranted();
     }
 
     this.router.events
@@ -348,6 +357,29 @@ export class HeaderComponent implements OnInit, OnDestroy {
     }
   }
 
+  selectInterestCity(value: string): void {
+    this.interestCityId.set(value ? Number(value) : null);
+    this.locationMessage.set('');
+    this.cityInterestError.set(null);
+  }
+
+  async detectInterestCity(): Promise<void> {
+    this.detectingCity.set(true);
+    this.locationMessage.set('');
+    const result = await this.browserLocation.detect();
+    this.detectingCity.set(false);
+    if ('error' in result) {
+      this.locationMessage.set('No pudimos detectar tu ubicación. Puedes elegir una ciudad de la lista.');
+      return;
+    }
+    const city = this.detectedCity();
+    if (!city) {
+      this.locationMessage.set('No encontramos una ciudad cercana en el catálogo. Elige una de la lista.');
+      return;
+    }
+    this.selectInterestCity(String(city.id));
+  }
+
   private updateCityPopoverPosition(button?: HTMLElement): void {
     if (!this.isBrowser || !button || window.innerWidth <= 899) {
       this.cityPopoverPosition.set(null);
@@ -394,10 +426,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
       return;
     }
 
-    const city = this.filtrosService.getCityByName(this.selectedCityName());
+    const city = this.interestCity();
 
     if (!city) {
-      this.cityInterestError.set('No se pudo identificar la ciudad seleccionada.');
+      this.cityInterestError.set('Elige una ciudad para recibir el aviso.');
       return;
     }
 

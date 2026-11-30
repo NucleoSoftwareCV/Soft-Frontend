@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SupportService, supportError } from './services/support.service';
 import {
   CATEGORIES,
+  supportLabel,
   STATUSES,
   PRIORITIES,
   SupportTicket,
@@ -39,13 +40,13 @@ import { LucideArrowRight } from '@lucide/angular';
         <label
           >Categoría<select name="category" [(ngModel)]="model.category" required>
             @for (c of categories; track c) {
-              <option [value]="c">{{ c }}</option>
+              <option [value]="c">{{ label(c) }}</option>
             }
           </select></label
         ><label
           >Prioridad<select name="priority" [(ngModel)]="model.priority">
             @for (p of priorities; track p) {
-              <option>{{ p }}</option>
+              <option [value]="p">{{ label(p) }}</option>
             }
           </select></label
         >
@@ -151,6 +152,7 @@ export class TicketFormComponent implements OnInit {
   private route = inject(ActivatedRoute);
   categories = CATEGORIES.filter((category) => category !== 'REEMBOLSOS');
   priorities = PRIORITIES;
+  readonly label = supportLabel;
   error = signal('');
   busy = signal(false);
   operations = signal<Operation[]>([]);

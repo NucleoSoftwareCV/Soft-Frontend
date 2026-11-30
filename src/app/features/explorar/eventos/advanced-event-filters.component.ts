@@ -4,6 +4,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, map, of, switchMap, timer } from 'rxjs';
 import { FiltrosEstado, FiltrosService } from '../../../services/filtros.service';
+import { specialtyLabel } from '../../../shared/utils/specialty-label.util';
 import {
   SpecialistProfileResponse, SpecialistProfileService,
 } from '../../../services/profesionales.service';
@@ -38,7 +39,7 @@ type ProfessionalOption = Pick<SpecialistProfileResponse, 'id' | 'publicName'>;
               <button type="button" class="filter-chip"
                 [class.selected]="draft().categories.includes(category.name)"
                 [attr.aria-pressed]="draft().categories.includes(category.name)"
-                (click)="toggleCategory(category.name)">{{ category.name }}</button>
+                (click)="toggleCategory(category.name)">{{ catalogLabel(category.name) }}</button>
             }
           </div>
         </fieldset>
@@ -121,7 +122,7 @@ type ProfessionalOption = Pick<SpecialistProfileResponse, 'id' | 'publicName'>;
           (change)="set('mood', $any($event.target).value || null)">
           <option value="">Cualquiera</option>
           @for (mood of filters.moodOptions; track mood) {
-            <option [value]="mood.toUpperCase()">{{ mood }}</option>
+            <option [value]="mood.toUpperCase()">{{ catalogLabel(mood) }}</option>
           }
         </select>
 
@@ -152,6 +153,7 @@ type ProfessionalOption = Pick<SpecialistProfileResponse, 'id' | 'publicName'>;
   styleUrl: './advanced-event-filters.component.css',
 })
 export class AdvancedEventFiltersComponent {
+  readonly catalogLabel = specialtyLabel;
   readonly filters = inject(FiltrosService);
   private readonly api = inject(SpecialistProfileService);
   private readonly destroyRef = inject(DestroyRef);

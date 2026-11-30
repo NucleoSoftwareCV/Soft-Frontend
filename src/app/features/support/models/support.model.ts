@@ -20,6 +20,18 @@ export const STATUSES = [
   'REABIERTO',
 ] as const;
 export const PRIORITIES = ['BAJA', 'MEDIA', 'ALTA', 'CRITICA'] as const;
+
+const LABELS: Partial<Record<string, string>> = {
+  TECNICO: 'Técnico',
+  EN_REVISION: 'En revisión',
+  ESPERANDO_USUARIO: 'Esperando al usuario',
+  CRITICA: 'Crítica',
+};
+
+export function supportLabel(code: string): string {
+  return LABELS[code] ?? code.charAt(0) + code.slice(1).toLowerCase();
+}
+
 export interface Page<T> {
   content: T[];
   totalElements: number;

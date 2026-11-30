@@ -9,6 +9,7 @@ import { EventMapPoint } from '../../../shared/models/event-map.model';
 @Component({ selector: 'app-event-map', standalone: true, template: '' })
 class TestMapComponent {
   points = input.required<readonly EventMapPoint[]>();
+  centerOnUser = input(false);
   label = input('');
 }
 

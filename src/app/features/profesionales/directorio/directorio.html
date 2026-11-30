@@ -37,7 +37,7 @@
               (click)="cambiarEspecialidad('')">Todas</button>
       @for (item of specialties(); track item) {
         <button type="button" [class.active]="specialty() === item"
-                [attr.aria-pressed]="specialty() === item" (click)="cambiarEspecialidad(item)">{{ item }}</button>
+                [attr.aria-pressed]="specialty() === item" (click)="cambiarEspecialidad(item)">{{ specialtyLabel(item) }}</button>
       }
     </nav>
 
@@ -75,7 +75,7 @@
             </div>
             <div class="profile-info">
               <h3><a [routerLink]="['/profesionales', profile.slug]">{{ profile.publicName }}</a></h3>
-              <p class="profile-specialties">{{ profile.specialties.slice(0, 3).join(' · ') || 'Especialidad no indicada' }}</p>
+              <p class="profile-specialties">{{ profileSpecialties(profile.specialties) || 'Especialidad no indicada' }}</p>
               <p class="profile-biography">{{ profile.biography || 'Este perfil todavía no tiene una presentación.' }}</p>
               @if (profile.reviewCount > 0 && profile.averageRating !== null) {
                 <p class="profile-rating" [attr.aria-label]="rating(profile.averageRating) + ' de 5 estrellas; ' + profile.reviewCount + ' reseñas de eventos'">

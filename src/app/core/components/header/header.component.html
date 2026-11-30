@@ -1780,9 +1780,31 @@
   </button>
 
   <p class="header__city-popover-question">
-    ¿Quieres que te avisemos cuando Oona llegue a
-    <strong>{{ selectedCityName() }}</strong>?
+    @if (interestCity(); as city) {
+      ¿Quieres que te avisemos cuando Oona llegue a <strong>{{ city.name }}</strong>?
+    } @else {
+      ¿Quieres que te avisemos cuando Oona llegue a tu ciudad?
+    }
   </p>
+
+  <div class="header__city-popover-field">
+    <label class="header__city-popover-label" for="header-interest-city">Ciudad</label>
+    <select #interestCitySelect id="header-interest-city" class="header__city-popover-input"
+      [disabled]="detectingCity() || cityInterestSubmitting()"
+      (change)="selectInterestCity(interestCitySelect.value)">
+      <option value="" [selected]="!interestCity()">Elige una ciudad</option>
+      @for (city of interestCities(); track city.id) {
+        <option [value]="city.id" [selected]="interestCity()?.id === city.id">{{ city.name }}</option>
+      }
+    </select>
+    <button type="button" class="header__city-locate" (click)="detectInterestCity()"
+      [disabled]="detectingCity() || cityInterestSubmitting()">
+      {{ detectingCity() ? 'Detectando tu ubicación…' : 'Usar mi ubicación' }}
+    </button>
+    @if (locationMessage()) {
+      <p class="header__city-popover-label" role="status">{{ locationMessage() }}</p>
+    }
+  </div>
 
   <div class="header__city-popover-field">
 

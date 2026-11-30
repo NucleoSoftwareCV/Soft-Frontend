@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { CATEGORIES } from './models/support.model';
+import { CATEGORIES, supportLabel } from './models/support.model';
 import {
   LucideArrowRight,
   LucideBriefcase,
@@ -114,10 +114,12 @@ export class SupportCenterComponent {
     REWARDS: 'Consulta sobre la acumulación de tus puntos.',
     CANJES: 'Ayuda con el canje de tus puntos.',
   };
+  readonly label = supportLabel;
+
   filtered() {
-    return this.categories.filter((c) => c.toLowerCase().includes(this.query.toLowerCase()));
-  }
-  label(c: string) {
-    return c.charAt(0) + c.slice(1).toLowerCase();
+    const query = this.query.trim().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '');
+    return this.categories.filter((category) =>
+      this.label(category).toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu, '').includes(query)
+    );
   }
 }
