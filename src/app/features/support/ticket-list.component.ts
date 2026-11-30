@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SupportService, supportError } from './services/support.service';
 import {
   CATEGORIES,
+  supportLabel,
   STATUSES,
   PRIORITIES,
   SupportTicket,
@@ -39,21 +40,21 @@ import {
           >Categoría<select [(ngModel)]="filters.category" (ngModelChange)="filter()">
             <option value="">Todas</option>
             @for (c of categories; track c) {
-              <option>{{ c }}</option>
+              <option [value]="c">{{ label(c) }}</option>
             }
           </select></label
         ><label
           >Estado<select [(ngModel)]="filters.status" (ngModelChange)="filter()">
             <option value="">Todos</option>
             @for (c of statuses; track c) {
-              <option>{{ c }}</option>
+              <option [value]="c">{{ label(c) }}</option>
             }
           </select></label
         ><label
           >Prioridad<select [(ngModel)]="filters.priority" (ngModelChange)="filter()">
             <option value="">Todas</option>
             @for (c of priorities; track c) {
-              <option>{{ c }}</option>
+              <option [value]="c">{{ label(c) }}</option>
             }
           </select></label
         >
@@ -95,7 +96,7 @@ import {
                   <span
                     class="badge"
                     [class.success]="t.status === 'RESUELTO' || t.status === 'CERRADO'"
-                    >{{ t.status }}</span
+                    >{{ label(t.status) }}</span
                   >
                 </div>
               </td>
@@ -105,13 +106,13 @@ import {
                   <span
                     class="badge"
                     [class.danger]="t.priority === 'CRITICA' || t.priority === 'ALTA'"
-                    >{{ t.priority }}</span
+                    >{{ label(t.priority) }}</span
                   >
                 </div>
               </td>
               <td role="cell">
                 <span class="support-card-label" aria-hidden="true">Categoría</span>
-                <div class="support-card-value">{{ t.category }}</div>
+                <div class="support-card-value">{{ label(t.category) }}</div>
               </td>
               <td role="cell">
                 <span class="support-card-label" aria-hidden="true">Actualización</span>
@@ -151,6 +152,7 @@ export class TicketListComponent implements OnInit {
   categories = CATEGORIES;
   statuses = STATUSES;
   priorities = PRIORITIES;
+  readonly label = supportLabel;
   private route = inject(ActivatedRoute);
   filters = { complaints: '', category: '', status: '', priority: '' };
   items = signal<SupportTicket[]>([]);

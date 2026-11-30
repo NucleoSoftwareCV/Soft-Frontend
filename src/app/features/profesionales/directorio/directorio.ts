@@ -7,6 +7,7 @@ import { Subject, catchError, of, switchMap } from 'rxjs';
 import { AppIcon } from '../../../shared/components/icon/icon';
 import { SpecialistProfileService } from '../../../services/profesionales.service';
 import { formatDisplayPrice } from '../../../shared/utils/moneda.util';
+import { specialtyLabel } from '../../../shared/utils/specialty-label.util';
 import {
   DirectoryFeaturedService, DirectoryProfile, DirectoryType,
   ProfessionalDirectoryService,
@@ -20,6 +21,11 @@ import {
   styleUrl: './directorio.css',
 })
 export class Directorio implements OnInit {
+  readonly specialtyLabel = specialtyLabel;
+
+  profileSpecialties(specialties: readonly string[]): string {
+    return specialties.slice(0, 3).map(specialtyLabel).join(' · ');
+  }
   private readonly service = inject(ProfessionalDirectoryService);
   private readonly assets = inject(SpecialistProfileService);
   private readonly destroyRef = inject(DestroyRef);

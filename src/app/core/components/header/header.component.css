@@ -481,6 +481,17 @@ backdrop-filter: blur(2px);
   margin-bottom: 0.6rem;
 }
 
+.header__city-locate {
+  margin: 0.4rem 0;
+  padding: 0.25rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary, #004e59);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .header__city-popover-label {
   display: block;
   font-size: 0.75rem;

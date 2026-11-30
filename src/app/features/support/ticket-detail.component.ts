@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SupportService, supportError } from './services/support.service';
 import {
   CATEGORIES,
+  supportLabel,
   STATUSES,
   PRIORITIES,
   SupportTicket,
@@ -26,11 +27,11 @@ import { LucideArrowLeft } from '@lucide/angular';
     @if (ticket(); as t) {
       <div class="page-heading">
         <div>
-          <span class="eyebrow">{{ t.ticketNumber }} · {{ t.category }}</span>
+          <span class="eyebrow">{{ t.ticketNumber }} · {{ label(t.category) }}</span>
           <h1>{{ t.subject }}</h1>
           <p>Registrado el {{ t.createdAt | date: 'dd/MM/yyyy HH:mm' }} · {{ t.userName }}</p>
         </div>
-        <span class="badge">{{ t.status }}</span>
+        <span class="badge">{{ label(t.status) }}</span>
       </div>
       @if (t.category === 'REEMBOLSOS') {
         @if (t.refundRequestId) {
@@ -216,7 +217,7 @@ import { LucideArrowLeft } from '@lucide/angular';
             <h2>Información del ticket</h2>
             <dl>
               <dt>Prioridad</dt>
-              <dd>{{ t.priority }}</dd>
+              <dd>{{ label(t.priority) }}</dd>
               <dt>Última actualización</dt>
               <dd>{{ t.updatedAt | date: 'dd/MM/yy HH:mm' }}</dd>
               @if (s.management) {
@@ -230,7 +231,7 @@ import { LucideArrowLeft } from '@lucide/angular';
                   >Nuevo estado<select name="status" [(ngModel)]="status" required>
                     <option value="">Selecciona</option>
                     @for (v of allowedStatuses(); track v) {
-                      <option>{{ v }}</option>
+                      <option [value]="v">{{ label(v) }}</option>
                     }
                   </select></label
                 ><label
@@ -246,7 +247,7 @@ import { LucideArrowLeft } from '@lucide/angular';
                 <label
                   >Prioridad<select name="priority" [(ngModel)]="priority">
                     @for (v of priorities; track v) {
-                      <option>{{ v }}</option>
+                      <option [value]="v">{{ label(v) }}</option>
                     }
                   </select></label
                 ><label
@@ -301,6 +302,7 @@ export class TicketDetailComponent implements OnInit {
   priority = 'MEDIA';
   priorityReason = '';
   priorities = PRIORITIES;
+  readonly label = supportLabel;
   ngOnInit() {
     this.id = Number(this.route.snapshot.paramMap.get('id'));
     this.error.set(

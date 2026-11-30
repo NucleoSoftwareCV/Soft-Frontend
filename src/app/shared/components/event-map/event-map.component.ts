@@ -3,7 +3,8 @@ import {
   ElementRef, HostListener, effect, inject, input, output, signal, viewChild,
 } from '@angular/core';
 import { Router } from '@angular/router';
-import type { LayerGroup, LocationEvent, ErrorEvent, Map as LeafletMap } from 'leaflet';
+import type { LayerGroup, Map as LeafletMap } from 'leaflet';
+import { BrowserLocationService } from '../../../services/browser-location.service';
 import { EventMapPoint, groupMapPoints } from '../../models/event-map.model';
 import { environment } from '../../../../environments/environment';
 
@@ -61,6 +62,7 @@ export class EventMapComponent {
   readonly points = input.required<readonly EventMapPoint[]>();
   readonly label = input('Mapa de eventos');
   readonly selectable = input(false);
+  readonly centerOnUser = input(false);
   readonly referencePoint = input<{ latitude: number; longitude: number } | null>(null);
   readonly pointSelected = output<{ latitude: number; longitude: number }>();
   private referenceMarker: LayerGroup | null = null;
@@ -86,6 +88,7 @@ export class EventMapComponent {
 
   private readonly canvas = viewChild.required<ElementRef<HTMLDivElement>>('canvas');
   private readonly router = inject(Router);
+  private readonly browserLocation = inject(BrowserLocationService);
   private readonly destroyRef = inject(DestroyRef);
   private leaflet: typeof import('leaflet') | null = null;
   private map: LeafletMap | null = null;
@@ -100,13 +103,29 @@ export class EventMapComponent {
 
     effect(() => { this.referencePoint(); this.renderReference(); });
 
+    effect(() => {
+      const position = this.browserLocation.position();
+      const center = this.centerOnUser();
+      if (!this.ready() || !this.leaflet || !this.userLocation) return;
+      this.userLocation.clearLayers();
+      if (!position) return;
+      const coordinates: [number, number] = [position.latitude, position.longitude];
+      this.leaflet.circle(coordinates, {
+        radius: position.accuracy, color: '#3185c5', weight: 1, fillOpacity: 0.08,
+      }).addTo(this.userLocation);
+      this.leaflet.circleMarker(coordinates, {
+        radius: 8, color: '#fff', weight: 3, fillColor: '#3185c5', fillOpacity: 1,
+      }).bindTooltip('Tu ubicación').addTo(this.userLocation);
+      if (center) this.map?.setView(coordinates, 13);
+    });
+
     afterNextRender(() => {
       void this.initialize();
+      if (this.centerOnUser()) void this.browserLocation.detectIfGranted();
     });
 
     this.destroyRef.onDestroy(() => {
       this.resizeObserver?.disconnect();
-      this.map?.stopLocate();
       this.map?.remove();
       this.map = null;
     });
@@ -114,7 +133,9 @@ export class EventMapComponent {
 
   private async initialize(): Promise<void> {
     try {
-      const leaflet = await import('leaflet');
+      const module = await import('leaflet');
+      // Angular's production bundle can expose Leaflet's CommonJS exports under default.
+      const leaflet = module.default ?? module;
       if (this.destroyRef.destroyed) return;
       this.leaflet = leaflet;
       this.map = leaflet.map(this.canvas().nativeElement, {
@@ -127,25 +148,6 @@ export class EventMapComponent {
       this.userLocation = leaflet.layerGroup().addTo(this.map);
       this.map.on('click', event => {
         if (this.selectable()) this.emitReference(event.latlng.lat, event.latlng.lng);
-      });
-      this.map.on('locationfound', (event: LocationEvent) => {
-        this.locating.set(false);
-        if (this.selectable()) this.emitReference(event.latlng.lat, event.latlng.lng);
-        this.locationMessage.set('Tu ubicación está marcada en azul.');
-        this.userLocation?.clearLayers();
-        leaflet.circle(event.latlng, {
-          radius: event.accuracy, color: '#3185c5', weight: 1, fillOpacity: 0.08,
-        }).addTo(this.userLocation!);
-        leaflet.circleMarker(event.latlng, {
-          radius: 8, color: '#fff', weight: 3, fillColor: '#3185c5', fillOpacity: 1,
-        }).bindTooltip('Tu ubicación').addTo(this.userLocation!);
-        this.map?.setView(event.latlng, 13);
-      });
-      this.map.on('locationerror', (event: ErrorEvent) => {
-        this.locating.set(false);
-        this.locationMessage.set(event.code === 1
-          ? 'Permite el acceso a tu ubicación en el navegador para usar esta opción.'
-          : 'No pudimos obtener tu ubicación. Puedes seguir explorando el mapa.');
       });
       const tiles = leaflet.tileLayer(environment.mapTilesUrl, {
         maxZoom: 19,
@@ -162,9 +164,10 @@ export class EventMapComponent {
         this.resizeObserver.observe(this.canvas().nativeElement);
       }
       this.ready.set(true);
-    } catch {
+    } catch (error) {
       this.map?.remove();
       this.map = null;
+      console.error('No se pudo inicializar el mapa de Oona.', error);
       this.error.set('No pudimos abrir el mapa. Cierra y vuelve a abrir esta sección.');
     }
   }
@@ -189,15 +192,23 @@ export class EventMapComponent {
     this.emitReference(center.lat, center.lng);
   }
 
-  locate(): void {
+  async locate(): Promise<void> {
     if (!this.map || this.locating()) return;
     this.locationMessage.set(null);
-    if (!navigator.geolocation) {
-      this.locationMessage.set('Tu navegador no permite obtener la ubicación.');
+    this.locating.set(true);
+    const result = await this.browserLocation.detect();
+    if (this.destroyRef.destroyed) return;
+    this.locating.set(false);
+    if ('error' in result) {
+      this.locationMessage.set(result.error === 'denied'
+        ? 'Permite el acceso a tu ubicación en el navegador para usar esta opción.'
+        : 'No pudimos obtener tu ubicación. Puedes seguir explorando el mapa.');
       return;
     }
-    this.locating.set(true);
-    this.map.locate({ setView: false, timeout: 10000, maximumAge: 60000 });
+    const { latitude, longitude } = result.position;
+    if (this.selectable()) this.emitReference(latitude, longitude);
+    this.map?.setView([latitude, longitude], 13);
+    this.locationMessage.set('Tu ubicación está marcada en azul.');
   }
 
   toggleWheel(): void {

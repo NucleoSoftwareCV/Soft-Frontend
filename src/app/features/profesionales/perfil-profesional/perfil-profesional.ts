@@ -8,6 +8,7 @@ import { SpecialistProfileService, SpecialistProfileResponse} from '../../../ser
 
 import { TarjetaDirectorio } from '../../../shared/models/tarjeta-directorio.model';
 import { toTarjetaDirectorio } from '../../../shared/utils/tarjeta-directorio.util';
+import { specialtyLabel } from '../../../shared/utils/specialty-label.util';
 import { AppIcon, IconName } from '../../../shared/components/icon/icon';
 import { AuthService } from '../../../core/services/auth.service';
 import { ProfessionalFollowService } from '../../../services/professional-follow.service';
@@ -37,6 +38,7 @@ import { EventoCalendarComponent } from '../../../shared/components/evento-calen
   styleUrl: './perfil-profesional.css'
 })
 export class PerfilProfesional implements OnInit {
+  readonly specialtyLabel = specialtyLabel;
 
   private readonly route =
     inject(ActivatedRoute);

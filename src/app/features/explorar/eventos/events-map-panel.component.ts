@@ -50,7 +50,8 @@ import { EventMapComponent } from '../../../shared/components/event-map/event-ma
             } @else if (points().length && !displayPoints().length) {
               <p class="map-empty" role="status">No hay sesiones que coincidan con estos filtros. Prueba a cambiar o limpiar la selección.</p>
             }
-            <app-event-map [points]="displayPoints()" label="Mapa de eventos filtrados" />
+            <app-event-map [points]="displayPoints()" [centerOnUser]="!filters().cityName"
+              label="Mapa de eventos filtrados" />
           }
         </div>
       }
