@@ -27,6 +27,7 @@
 
           <a
             routerLink="/auth/login"
+            [queryParams]="{ returnUrl: '/favoritos' }"
             class="favoritos-button favoritos-button--primary"
           >
             Iniciar sesión
@@ -34,7 +35,7 @@
 
           <div class="favoritos-register">
             ¿Aún no tienes cuenta?
-            <a routerLink="/auth/login">
+            <a routerLink="/auth/register" [queryParams]="{ returnUrl: '/favoritos' }">
               Crea una
             </a>
           </div>

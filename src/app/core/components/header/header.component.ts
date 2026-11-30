@@ -87,8 +87,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
 
   isProfilePopoverOpen = signal(false);
   showLogoutConfirm = signal(false);
-  showFavoritesLogin = signal(false);
-  showFavoriteLoginCard = signal(false);
 
   // Buscador.
 
@@ -283,8 +281,6 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.isProfilePopoverOpen.set(false);
     this.showLogoutConfirm.set(false);
 
-    this.showFavoritesLogin.set(false);
-    this.showFavoriteLoginCard.set(false);
   }
 
   @HostListener('window:scroll')
@@ -617,37 +613,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.showFavoriteLoginCard.set(true);
-  }
-
-  closeFavoritesLogin(): void {
-    this.showFavoritesLogin.set(false);
-  }
-
-  goToRegister(): void {
-    this.closeHeaderPanels();
-
-    void this.router.navigate(['/auth/login']);
-  }
-
-  goToLogin(): void {
-    this.closeHeaderPanels();
-
-    void this.router.navigate(['/auth/login']);
-  }
-
-  cerrarFavoriteLoginCard(): void {
-    this.showFavoriteLoginCard.set(false);
-  }
-
-  irAAuthLogin(): void {
-    this.closeHeaderPanels();
-
-    void this.router.navigate(['/auth/login'], {
-      queryParams: {
-        returnUrl: '/',
-      },
-    });
+    void this.router.navigate(['/favoritos']);
   }
 
   // Cierre de sesión.

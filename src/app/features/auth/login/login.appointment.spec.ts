@@ -7,6 +7,7 @@ import { RegisterComponent } from '../register/register.component';
 import { RoleSelectionComponent } from '../role-selection/role-selection.component';
 import { AuthService } from '../../../core/services/auth.service';
 import { GoogleIdentityService } from '../../../core/services/google-identity.service';
+import { CityService } from '../../../services/city.service';
 
 describe('Acceso y registro conservan la cita iniciada', () => {
   const returnUrl = '/profesionales/ana-gomez?reservar=1#citas';
@@ -17,6 +18,7 @@ describe('Acceso y registro conservan la cita iniciada', () => {
     await TestBed.configureTestingModule({ imports: [LoginComponent, RegisterComponent, RoleSelectionComponent], providers: [provideRouter([]),
       { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: convertToParamMap({ returnUrl }) } } },
       { provide: AuthService, useValue: auth },
+      { provide: CityService, useValue: { getCities: vi.fn().mockReturnValue(of([])) } },
       { provide: GoogleIdentityService, useValue: { renderButton: (_element: HTMLElement, callback: (token: string) => void) => { googleCallback = callback; } } },
     ] }).overrideComponent(LoginComponent, { set: { template: '<div #googleBtn></div>' } })
       .overrideComponent(RegisterComponent, { set: { template: '<div #googleBtn></div>' } })
@@ -36,6 +38,19 @@ describe('Acceso y registro conservan la cita iniciada', () => {
     c.email.set('usuario'); c.password.set('clave'); c.onSubmit();
     expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/onboarding'], { queryParams: { returnUrl } });
     expect(TestBed.inject(Router).navigateByUrl).not.toHaveBeenCalled();
+  });
+  it('activa el backend al abrir el formulario y distingue un arranque lento', () => {
+    const fixture = TestBed.createComponent(LoginComponent);
+    fixture.detectChanges();
+    expect(TestBed.inject(CityService).getCities).toHaveBeenCalledOnce();
+    expect(auth.login).not.toHaveBeenCalled();
+
+    auth.login.mockReturnValue(throwError(() => ({ status: 502 })));
+    const component = fixture.componentInstance;
+    component.email.set('usuario');
+    component.password.set('clave');
+    component.onSubmit();
+    expect(component.errorMessage()).toContain('El servidor aún no está disponible');
   });
   it('Google vuelve al profesional sin crear otra autenticación', () => {
     const fixture = TestBed.createComponent(LoginComponent); fixture.detectChanges();
