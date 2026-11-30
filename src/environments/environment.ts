@@ -5,5 +5,6 @@ export const environment = {
   mapTilesUrl: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
   appName: 'Oona',
   enableDebugLogs: false,
-googleClientId: '888182501159-pg46ui641q15d03r2cpl4jdrjfd8i5rj.apps.googleusercontent.com',  stripePublicKey: '',
+  googleClientId: '296974540476-bsoarposb7ncohv939l3qtusn2lht26u.apps.googleusercontent.com',
+  stripePublicKey: '',
 };
