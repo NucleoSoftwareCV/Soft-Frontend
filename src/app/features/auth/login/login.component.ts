@@ -1,10 +1,12 @@
 import { AuthReturnService } from '../../../core/services/auth-return.service';
-import { Component, ElementRef, effect, inject, signal, viewChild, PLATFORM_ID, NgZone } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, effect, inject, signal, viewChild, PLATFORM_ID, NgZone } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink, Router, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
 import { GoogleIdentityService } from '../../../core/services/google-identity.service';
+import { CityService } from '../../../services/city.service';
 
 type AccountType = 'usuario' | 'profesional';
 
@@ -24,10 +26,18 @@ export class LoginComponent {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   private readonly ngZone = inject(NgZone);
   private readonly googleIdentity = inject(GoogleIdentityService);
+  private readonly cityService = inject(CityService);
+  private readonly destroyRef = inject(DestroyRef);
 
   private readonly googleBtnContainer = viewChild<ElementRef<HTMLElement>>('googleBtn');
 
   constructor() {
+    // Wake the backend while the login form is open, before credentials are submitted.
+    afterNextRender(() => {
+      this.cityService.getCities().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        error: () => undefined,
+      });
+    });
     if (this.isBrowser) {
       setTimeout(() => {
         if (new URLSearchParams(window.location.search).get('expired') === 'true') {
@@ -81,6 +91,7 @@ export class LoginComponent {
   }
 
   onSubmit(): void {
+    if (this.isLoading()) return;
     if (!this.email() || !this.password()) {
       this.showError('Completa tu email y contraseña para continuar.');
       return;
@@ -105,8 +116,7 @@ export class LoginComponent {
       },
       error: (err) => {
         this.isLoading.set(false);
-        this.showError('Credenciales incorrectas o error en el servidor');
-        console.error(err);
+        this.showError(this.loginError(err.status, 'Correo o contraseña incorrectos.'));
       }
     });
   }
@@ -122,6 +132,7 @@ export class LoginComponent {
   }
 
   private handleGoogleToken(idToken: string): void {
+    if (this.isLoading()) return;
     this.errorMessage.set(null);
     this.isLoading.set(true);
 
@@ -138,9 +149,17 @@ export class LoginComponent {
       },
       error: (err) => {
         this.isLoading.set(false);
-        this.showError('No se pudo iniciar sesión con Google.');
-        console.error(err);
+        this.showError(this.loginError(err.status, 'No se pudo iniciar sesión con Google.'));
       }
     });
+  }
+
+  private loginError(status: number, rejected: string): string {
+    if (status === 502 || status === 503 || status === 504) {
+      return 'El servidor aún no está disponible. Espera un momento e inténtalo de nuevo.';
+    }
+    if (status === 0) return 'No pudimos conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.';
+    if (status === 429) return 'Hubo demasiados intentos. Espera un momento antes de volver a probar.';
+    return status >= 500 ? 'El servidor devolvió un error. Inténtalo de nuevo en un momento.' : rejected;
   }
 }

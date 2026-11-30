@@ -2,7 +2,8 @@ import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
+import { vi } from 'vitest';
 import { HeaderComponent } from './header.component';
 import { AuthService } from '../../services/auth.service';
 import { FiltrosService } from '../../../services/filtros.service';
@@ -69,6 +70,14 @@ describe('Integración del encabezado con los cambios de main', () => {
     header.pendingClearFilters();
     header.applyFilters();
     expect(filters.activeFilterCount).toBe(0);
+  });
+
+  it('abre la página completa de Guardados cuando no hay sesión', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    fixture.nativeElement.querySelector('[aria-label="Mis guardados"]').click();
+    expect(navigate).toHaveBeenCalledWith(['/favoritos']);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.favorite-login-card')).toBeNull();
   });
 
   it('mantiene el buscador desplegable y cierra sus paneles con Escape', () => {
