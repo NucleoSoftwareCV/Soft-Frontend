@@ -43,6 +43,8 @@ import { AppNotification } from '../../models/notification.model';
       dialog {
         width: min(34rem, calc(100% - 2rem));
         max-height: 85dvh;
+        margin: auto; /* styles.css pone margin: 0 a todo y anula el centrado nativo */
+        overflow-y: auto;
         padding: 1.25rem;
         border: 1px solid var(--line, #ddd);
         border-radius: 12px;
@@ -50,11 +52,33 @@ import { AppNotification } from '../../models/notification.model';
       dialog::backdrop {
         background: rgb(0 0 0 / 45%);
       }
+      h2 {
+        margin-bottom: 0.75rem;
+      }
+      li p {
+        margin: 0.25rem 0;
+      }
       li + li {
         margin-top: 1rem;
       }
       a {
         text-decoration: underline;
+      }
+      button {
+        display: block;
+        min-height: 44px;
+        margin: 1rem 0 0 auto;
+        padding: 0 1.25rem;
+        border: 0;
+        border-radius: 999px;
+        background: #004e59;
+        color: #fff;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:focus-visible {
+        outline: 2px solid #004e59;
+        outline-offset: 2px;
       }
     `,
   ],
