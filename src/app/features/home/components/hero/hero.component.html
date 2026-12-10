@@ -150,7 +150,7 @@
                         <div class="hero__results-suggestions">
                           @for (category of results.categories; track category.id) {
                             <button type="button" class="hero__results-suggestion" (mousedown)="$event.preventDefault(); selectSearchCategory(category)">
-                              <span aria-hidden="true">{{ category.emoji }}</span>{{ category.name }}
+                              <span aria-hidden="true">{{ category.emoji }}</span>{{ specialtyLabel(category.name) }}
                             </button>
                           }
                         </div>

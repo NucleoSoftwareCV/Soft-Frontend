@@ -1,3 +1,4 @@
+import { specialtyLabel } from '../../../../shared/utils/specialty-label.util';
 import { Component, computed, ElementRef, inject, ViewChild, signal, AfterViewInit, OnDestroy, PLATFORM_ID } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { RouterLink } from '@angular/router';
@@ -13,6 +14,7 @@ import { FiltrosService } from '../../../../services/filtros.service';
   styleUrl: './categories.component.css',
 })
 export class CategoriesComponent implements AfterViewInit, OnDestroy {
+  readonly specialtyLabel = specialtyLabel;
   private readonly filters = inject(FiltrosService);
   private readonly platformId = inject(PLATFORM_ID);
 

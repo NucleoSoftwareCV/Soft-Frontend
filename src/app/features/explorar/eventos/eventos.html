@@ -3,6 +3,7 @@
   <div class="container">
 
     <app-location-notice />
+    @if (!fixedExperienceType()) {
     <h1 class="title">
       Experiencias y eventos de bienestar
     </h1>
@@ -18,6 +19,7 @@
         y conectar con otras personas.
       </p>
     </div>
+    }
 
 
     <!-- =====================================================
@@ -249,7 +251,7 @@
     }
 
     <div class="catalog-layout">
-      <app-advanced-event-filters />
+      <app-advanced-event-filters [fixedExperienceType]="fixedExperienceType()" />
       <div class="catalog-results">
     <div class="results-header">
 
@@ -691,7 +693,7 @@
 
                 {{ categoryEmoji(item.categoryName) }}
 
-                {{ item.categoryName || 'Evento' }}
+                {{ specialtyLabel(item.categoryName || 'Evento') }}
 
               </span>
 

@@ -1,3 +1,4 @@
+import { specialtyLabel } from '../../shared/utils/specialty-label.util';
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -16,6 +17,7 @@ import { MatchRequestUpsertRequest } from '../../shared/models/match-bienestar.m
   styleUrls: ['./match-bienestar.css']
 })
 export class MatchBienestarComponent implements OnInit {
+  readonly specialtyLabel = specialtyLabel;
   readonly authService = inject(AuthService);
   private readonly communityService = inject(CommunityService);
   private readonly eventosService = inject(EventosService);

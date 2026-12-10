@@ -1,5 +1,5 @@
 import {
-  ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, signal, untracked,
+  ChangeDetectionStrategy, Component, DestroyRef, computed, effect, inject, input, signal, untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, map, of, switchMap, timer } from 'rxjs';
@@ -44,6 +44,7 @@ type ProfessionalOption = Pick<SpecialistProfileResponse, 'id' | 'publicName'>;
           </div>
         </fieldset>
 
+        @if (!fixedExperienceType()) {
         <label class="field-label" for="advanced-experience">Tipo de experiencia</label>
         <select id="advanced-experience" [value]="draft().types[0] || ''"
           (change)="set('types', $any($event.target).value ? [$any($event.target).value] : [])">
@@ -53,6 +54,7 @@ type ProfessionalOption = Pick<SpecialistProfileResponse, 'id' | 'publicName'>;
           }
         </select>
 
+        }
         <label class="field-label" for="advanced-city">Ciudad</label>
         <select id="advanced-city" [value]="draft().city"
           (change)="set('city', $any($event.target).value)">
@@ -153,6 +155,7 @@ type ProfessionalOption = Pick<SpecialistProfileResponse, 'id' | 'publicName'>;
   styleUrl: './advanced-event-filters.component.css',
 })
 export class AdvancedEventFiltersComponent {
+  readonly fixedExperienceType = input<string>();
   readonly catalogLabel = specialtyLabel;
   readonly filters = inject(FiltrosService);
   private readonly api = inject(SpecialistProfileService);

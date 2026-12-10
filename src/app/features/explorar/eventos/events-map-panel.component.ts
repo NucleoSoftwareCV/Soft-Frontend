@@ -42,7 +42,7 @@ import { EventMapComponent } from '../../../shared/components/event-map/event-ma
           } @else {
             @if (!points().length) {
               <div class="map-empty" role="status">
-                <p>Todavía no hay eventos con coordenadas disponibles. Las ubicaciones necesitan latitud y longitud guardadas para aparecer aquí.</p>
+                <p>Por ahora no hay próximos eventos presenciales en el mapa.</p>
               </div>
             }
             @if (missingMoodData()) {

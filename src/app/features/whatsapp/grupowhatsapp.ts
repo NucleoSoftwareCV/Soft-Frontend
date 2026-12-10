@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { OONA_WHATSAPP_GROUP_URL } from '../../shared/utils/community-links';
 
 @Component({
   selector: 'app-grupo-whatsapp', 
@@ -6,5 +7,5 @@ import { Component } from '@angular/core';
   styleUrls: ['./grupowhatsapp.css'] 
 })
 export class GrupoWhatsAppComponent {
-  // Lógica del componente si la necesitas en el futuro
+  readonly whatsappUrl = OONA_WHATSAPP_GROUP_URL;
 }
