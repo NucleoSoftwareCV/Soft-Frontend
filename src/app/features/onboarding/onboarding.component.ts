@@ -115,7 +115,7 @@ export class OnboardingComponent implements OnInit {
       },
       error: () => {
         this.loading.set(false);
-        this.loadError.set('No pudimos cargar tus opciones. Revisa tu conexion e intentalo de nuevo.');
+        this.loadError.set('No pudimos cargar tus opciones. Revisa tu conexión e inténtalo de nuevo.');
       },
     });
   }

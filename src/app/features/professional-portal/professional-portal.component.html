@@ -1,6 +1,6 @@
 <div class="portal" [class.portal--collapsed]="sidebarCollapsed()" [class.portal--nav-open]="mobileNavOpen()">
   <header class="portal__mobile-bar">
-    <button class="portal__hamburger" type="button" aria-label="Abrir menu" (click)="mobileNavOpen.set(true)">
+    <button class="portal__hamburger" type="button" aria-label="Abrir menú" (click)="mobileNavOpen.set(true)">
       <svg lucideMenu aria-hidden="true"></svg>
     </button>
     <span class="portal__mobile-brand"><strong>oona.</strong><small>PRO</small></span>
@@ -10,7 +10,7 @@
   </header>
 
   @if (mobileNavOpen()) {
-    <button class="mobile-nav-backdrop" aria-label="Cerrar menu" (click)="mobileNavOpen.set(false)"></button>
+    <button class="mobile-nav-backdrop" aria-label="Cerrar menú" (click)="mobileNavOpen.set(false)"></button>
   }
 
   <aside class="portal__sidebar">
@@ -21,7 +21,7 @@
       <button
         class="portal__collapse"
         type="button"
-        [attr.aria-label]="sidebarCollapsed() ? 'Expandir menu' : 'Contraer menu'"
+        [attr.aria-label]="sidebarCollapsed() ? 'Expandir menú' : 'Contraer menú'"
         (click)="sidebarCollapsed.update(value => !value)">
         @if (sidebarCollapsed()) {
           <svg lucidePanelLeftOpen aria-hidden="true"></svg>
@@ -29,7 +29,7 @@
           <svg lucidePanelLeftClose aria-hidden="true"></svg>
         }
       </button>
-      <button class="portal__drawer-close" type="button" aria-label="Cerrar menu" (click)="mobileNavOpen.set(false)">
+      <button class="portal__drawer-close" type="button" aria-label="Cerrar menú" (click)="mobileNavOpen.set(false)">
         <svg lucideX aria-hidden="true"></svg>
       </button>
     </div>
@@ -61,11 +61,11 @@
       </button>
     </nav>
     <div class="portal__sidebar-footer">
-      <a href="/" title="Ver sitio publico">
-        <svg lucideExternalLink aria-hidden="true"></svg><span class="nav-label">Ver sitio publico</span>
+      <a href="/" title="Ver sitio público">
+        <svg lucideExternalLink aria-hidden="true"></svg><span class="nav-label">Ver sitio público</span>
       </a>
-      <button title="Cerrar sesion" (click)="logoutConfirm.set(true)">
-        <svg lucideLogOut aria-hidden="true"></svg><span class="nav-label">Cerrar sesion</span>
+      <button title="Cerrar sesión" (click)="logoutConfirm.set(true)">
+        <svg lucideLogOut aria-hidden="true"></svg><span class="nav-label">Cerrar sesión</span>
       </button>
     </div>
   </aside>
@@ -762,7 +762,7 @@
   @if (logoutConfirm()) {
     <button
       class="confirm-backdrop"
-      aria-label="Cancelar cierre de sesion"
+      aria-label="Cancelar cierre de sesión"
       (click)="logoutConfirm.set(false)"></button>
     <section
       class="confirm-dialog"
@@ -770,11 +770,11 @@
       aria-modal="true"
       aria-labelledby="professional-logout-title">
       <div class="confirm-dialog__icon"><svg lucideLogOut aria-hidden="true"></svg></div>
-      <h2 id="professional-logout-title">Cerrar sesion</h2>
+      <h2 id="professional-logout-title">Cerrar sesión</h2>
       <p>¿Estas seguro de que deseas salir de tu panel profesional?</p>
       <footer>
         <button (click)="logoutConfirm.set(false)">Cancelar</button>
-        <button class="primary" (click)="logout()">Cerrar sesion</button>
+        <button class="primary" (click)="logout()">Cerrar sesión</button>
       </footer>
     </section>
   }

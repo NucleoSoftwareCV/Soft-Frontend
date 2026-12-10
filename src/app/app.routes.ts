@@ -186,7 +186,7 @@ export const routes: Routes = [
           import('./features/auth/login/login.component')
             .then(m => m.LoginComponent),
 
-        title: 'Iniciar sesion - Oona',
+        title: 'Iniciar sesión - Oona',
       },
 
       {
@@ -204,7 +204,7 @@ export const routes: Routes = [
           import('./features/auth/role-selection/role-selection.component')
             .then(m => m.RoleSelectionComponent),
 
-        title: 'Iniciar sesion - Oona',
+        title: 'Iniciar sesión - Oona',
       },
 
       {

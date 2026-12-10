@@ -1,3 +1,4 @@
+import { resizeToExact } from '../../shared/utils/image-size.util';
 import { ProfessionalAgendaComponent } from './agenda/professional-agenda.component';
 import { CommonModule } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
@@ -92,19 +93,19 @@ interface CropConfig {
 const CROP_CONFIG: Record<CropAsset, CropConfig> = {
   photo: {
     aspect: 1, frameWidth: 360, frameHeight: 360, outputWidth: 512, outputHeight: 512,
-    round: true, label: 'foto', guidance: 'Ajusta tu foto dentro del circulo',
+    round: true, label: 'foto', guidance: 'Ajusta tu foto dentro del círculo',
   },
   banner: {
     aspect: 1248 / 256, frameWidth: 780, frameHeight: 160, outputWidth: 1248, outputHeight: 256,
-    round: false, label: 'banner', guidance: 'El area clara sera visible como portada',
+    round: false, label: 'banner', guidance: 'El área clara será visible como portada',
   },
   eventCover: {
     aspect: 4 / 3, frameWidth: 480, frameHeight: 360, outputWidth: 1200, outputHeight: 900,
-    round: false, label: 'imagen del evento', guidance: 'Esta imagen se vera en las tarjetas del evento',
+    round: false, label: 'imagen del evento', guidance: 'Esta imagen se verá en las tarjetas del evento',
   },
   sessionCover: {
     aspect: 4 / 3, frameWidth: 480, frameHeight: 360, outputWidth: 1200, outputHeight: 900,
-    round: false, label: 'imagen de la sesión', guidance: 'Esta imagen se vera en las tarjetas de la sesión',
+    round: false, label: 'imagen de la sesión', guidance: 'Esta imagen se verá en las tarjetas de la sesión',
   },
 };
 
@@ -507,10 +508,11 @@ export class ProfessionalPortalComponent {
     this.clearMessages();
     this.profileApi.updateMine({ ...this.profileForm }).subscribe({
       next: profile => {
+        const wasPublished = this.profile()?.publicationStatus === 'PUBLICADO';
         this.profile.set(profile);
         this.saving.set(false);
         this.showProfileForm.set(false);
-        this.succeeded('Perfil actualizado.');
+        this.succeeded('Perfil actualizado.' + this.draftNotice(wasPublished, profile));
       },
       error: error => this.failed(this.apiError(error, 'No se pudo actualizar el perfil.')),
     });
@@ -718,12 +720,16 @@ export class ProfessionalPortalComponent {
 
   sanitizeWhatsapp(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const digits = input.value.replace(/\D/g, '').slice(0, 11);
-    const formatted = digits.length > 2
-      ? `+${digits.slice(0, 2)} ${digits.slice(2)}`
-      : digits.length ? `+${digits}` : '';
+    const formatted = this.formatWhatsapp(input.value);
     input.value = formatted;
     this.profileForm.whatsappPhone = formatted;
+  }
+
+  /** «+51 900 000 000» → «+51 900000000», el formato que acepta la API. */
+  private formatWhatsapp(value: string): string {
+    const digits = value.replace(/\D/g, '').slice(0, 11);
+    if (digits.length > 2) return `+${digits.slice(0, 2)} ${digits.slice(2)}`;
+    return digits.length ? `+${digits}` : '';
   }
 
   sanitizePhone(event: Event): void {
@@ -766,7 +772,7 @@ export class ProfessionalPortalComponent {
     this.closeImageCropper();
   }
 
-  confirmImageCrop(): void {
+  async confirmImageCrop(): Promise<void> {
     const asset = this.cropAsset();
     if (!asset || !this.croppedImage) {
       this.failed('Ajusta la imagen antes de confirmar el recorte.');
@@ -774,10 +780,17 @@ export class ProfessionalPortalComponent {
     }
     if (!this.assertCoverTargetSaved(asset)) return;
 
-    const file = new File([this.croppedImage], `${asset}.jpg`, { type: 'image/jpeg' });
-
     this.clearMessages();
     this.saving.set(true);
+
+    let file: File;
+    try {
+      const image = await resizeToExact(this.croppedImage, this.cropWidth(), this.cropHeight());
+      file = new File([image], `${asset}.jpg`, { type: 'image/jpeg' });
+    } catch {
+      this.failed('No pudimos preparar la imagen. Prueba con otra foto.');
+      return;
+    }
 
     if (asset === 'photo' || asset === 'banner') {
       const operation = asset === 'photo'
@@ -786,11 +799,12 @@ export class ProfessionalPortalComponent {
 
       operation.subscribe({
         next: profile => {
+          const wasPublished = this.profile()?.publicationStatus === 'PUBLICADO';
           this.profile.set(profile);
           if (asset === 'photo') this.profilePhotoFailed.set(false);
           this.saving.set(false);
           this.closeImageCropper();
-          this.succeeded(asset === 'photo' ? 'Foto actualizada.' : 'Banner actualizado.');
+          this.succeeded((asset === 'photo' ? 'Foto actualizada.' : 'Banner actualizado.') + this.draftNotice(wasPublished, profile));
         },
         error: error => {
           this.saving.set(false);
@@ -1218,7 +1232,7 @@ export class ProfessionalPortalComponent {
           profileCategory: profile.profileCategory,
           biography: profile.biography ?? '',
           description: profile.description ?? '',
-          whatsappPhone: profile.whatsappPhone,
+          whatsappPhone: this.formatWhatsapp(profile.whatsappPhone ?? ''),
           phoneNumber: profile.phoneNumber ?? '',
           publicEmail: profile.publicEmail ?? '',
           website: profile.website ?? '',
@@ -1463,6 +1477,12 @@ export class ProfessionalPortalComponent {
     this.notice.set(null);
     this.error.set(message);
     this.scheduleMessageDismiss();
+  }
+
+  /** La API devuelve el perfil a borrador al cambiar ciertos datos: sin aviso, deja de verse sin que se note. */
+  private draftNotice(wasPublished: boolean, profile: { publicationStatus?: string | null }): string {
+    return wasPublished && profile.publicationStatus !== 'PUBLICADO'
+      ? ' Tu perfil volvió a borrador: pulsa «Publicar perfil» para que se vea de nuevo.' : '';
   }
 
   private succeeded(message: string): void {

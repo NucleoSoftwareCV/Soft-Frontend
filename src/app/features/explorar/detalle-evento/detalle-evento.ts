@@ -25,6 +25,7 @@ import { EventoCardComponent } from '../../../shared/components/evento-card/even
 import { CUSTOM_ELEMENTS_SCHEMA } from '@angular/core';
 import { EventMapComponent } from '../../../shared/components/event-map/event-map.component';
 import { CampaniaBadgeComponent } from '../../../shared/components/campania-badge/campania-badge.component';
+import { isFreePrice } from '../../../shared/utils/moneda.util';
 import { EventMapPoint, hasMapCoordinates } from '../../../shared/models/event-map.model';
 @Component({
   selector: 'app-detalle-evento',
@@ -486,7 +487,7 @@ export class DetalleEvento implements OnDestroy{
         this.showUnfollowDialog.set(false);
       },
       error: () => {
-        this.followError.set('No pudimos actualizar el seguimiento. Intentalo de nuevo.');
+        this.followError.set('No pudimos actualizar el seguimiento. Inténtalo de nuevo.');
         this.followLoading.set(false);
       },
     });
@@ -507,7 +508,7 @@ export class DetalleEvento implements OnDestroy{
 
   formatPrice(): string {
     const event = this.evento();
-    if (!event || event.priceFrom === null || event.priceFrom === undefined) return 'Gratis';
+    if (!event || isFreePrice(event.priceFrom)) return 'Gratis';
     return new Intl.NumberFormat('es-PE', {
       style: 'currency',
       currency: event.currency || 'PEN',
@@ -963,7 +964,7 @@ export class DetalleEvento implements OnDestroy{
 
   formatTotalPrice(): string {
     const event = this.evento();
-    if (!event || event.priceFrom === null || event.priceFrom === undefined) return 'Gratis';
+    if (!event || isFreePrice(event.priceFrom)) return 'Gratis';
     const base = event.priceFrom * this.numPlazas();
     return new Intl.NumberFormat('es-PE', {
       style: 'currency',

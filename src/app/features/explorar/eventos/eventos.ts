@@ -33,6 +33,7 @@ import { ExperienceTypeCatalogItem } from '../../../shared/models/event-catalog.
 import { RecommendationFilterParams } from '../../../shared/models/recommendation.model';
 import { categoryIcon } from '../../../shared/utils/category-icon.util';
 import { EventsMapPanelComponent } from './events-map-panel.component';
+import { isFreePrice } from '../../../shared/utils/moneda.util';
 import { AdvancedEventFiltersComponent } from './advanced-event-filters.component';
 
 interface EventSortOption {
@@ -361,7 +362,7 @@ export class Eventos {
     return new Intl.DateTimeFormat('es-ES', {
       day: 'numeric',
       month: 'long',
-      timeZone: 'Europe/Madrid',
+      timeZone: 'America/Lima',
     }).format(new Date(campaign.participationEndsAt));
   }
 
@@ -748,7 +749,7 @@ export class Eventos {
   }
 
   formatPrice(item: EventCardResponse): string {
-    if (item.priceFrom === null || item.priceFrom === undefined) {
+    if (isFreePrice(item.priceFrom)) {
       return 'Gratis';
     }
 

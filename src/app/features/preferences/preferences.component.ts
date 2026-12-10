@@ -110,7 +110,7 @@ export class PreferencesComponent implements OnInit {
       },
       error: () => {
         this.loading.set(false);
-        this.loadError.set('No pudimos cargar tus preferencias. Intentalo de nuevo.');
+        this.loadError.set('No pudimos cargar tus preferencias. Inténtalo de nuevo.');
       },
     });
   }

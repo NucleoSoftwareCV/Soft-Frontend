@@ -168,7 +168,7 @@ export const PROFESSIONAL_TYPE_OPTIONS:
 
   {
     value: 'BREATHWORK',
-    label: 'Respiracion / Breathwork'
+    label: 'Respiración / Breathwork'
   },
 
   {
@@ -188,12 +188,12 @@ export const PROFESSIONAL_TYPE_OPTIONS:
 
   {
     value: 'MEDITACION_MINDFULNESS',
-    label: 'Meditacion / Mindfulness'
+    label: 'Meditación / Mindfulness'
   },
 
   {
     value: 'SONIDO',
-    label: 'Sound Healing / Banos de sonido'
+    label: 'Sound Healing / Baños de sonido'
   },
 
   {
