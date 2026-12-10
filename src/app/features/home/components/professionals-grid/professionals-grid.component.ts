@@ -1,17 +1,17 @@
-import { Component } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Component, computed, inject, OnInit, PLATFORM_ID, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AppIcon } from '../../../../shared/components/icon/icon';
+import { DirectoryProfile, ProfessionalDirectoryService } from '../../../../services/professional-directory.service';
+import { FiltrosService } from '../../../../services/filtros.service';
+import { resolveAssetUrl } from '../../../../shared/utils/asset-url.util';
+import { specialtyLabel } from '../../../../shared/utils/specialty-label.util';
 
-
-export interface Professional {
-  id:        number;
-  role:      'PROFESIONAL' | 'ORGANIZADORA' | 'CENTRO';
-  name:      string;
-  location:  string;
-  avatar:    string;
-  tags:      string[];
-  extraTags: number;
-}
+const VISIBLE_PROFILES = 4;
+const VISIBLE_TAGS = 2;
+const ROLE_LABELS: Record<string, string> = {
+  PROFESIONALES: 'PROFESIONAL', CENTRO: 'CENTRO', ORGANIZADOR: 'ORGANIZADOR',
+};
 
 @Component({
   selector: 'app-professionals-grid',
@@ -20,7 +20,22 @@ export interface Professional {
   templateUrl: './professionals-grid.component.html',
   styleUrl:    './professionals-grid.component.css',
 })
-export class ProfessionalsGridComponent {
+export class ProfessionalsGridComponent implements OnInit {
+  private readonly directory = inject(ProfessionalDirectoryService);
+  private readonly filtros = inject(FiltrosService);
+  private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
+  readonly specialtyLabel = specialtyLabel;
+
+  /** Perfiles publicados en el directorio; si no hay o la API falla, la cuadrícula no se muestra. */
+  private readonly profiles = signal<DirectoryProfile[]>([]);
+  /** Solo ciudades activas del catálogo: no se destacan perfiles de ciudades donde Oona no opera. */
+  readonly professionals = computed(() => {
+    const cities = new Set(this.filtros.cities().map(city => city.name));
+    return this.profiles()
+      .filter(profile => profile.cityNames.some(name => cities.has(name)))
+      .slice(0, VISIBLE_PROFILES);
+  });
+
   readonly features = [
     {
       icon: 'shield',
@@ -39,10 +54,27 @@ export class ProfessionalsGridComponent {
     },
   ] as const;
 
-  readonly professionals: Professional[] = [
-    { id: 1, role: 'ORGANIZADORA', name: 'Sofoco',              location: 'Arequipa', avatar: 'https://i.pravatar.cc/80?img=5',  tags: ['pilates', 'barre'],              extraTags: 9  },
-    { id: 2, role: 'PROFESIONAL',  name: 'Gema Horcajada Ortiz',location: 'Arequipa', avatar: 'https://i.pravatar.cc/80?img=9',  tags: ['Gestión emocional','Autoconocimiento'], extraTags: 30 },
-    { id: 3, role: 'CENTRO',       name: 'Nude Studio',         location: 'Arequipa', avatar: 'https://i.pravatar.cc/80?img=11', tags: ['Yoga', 'Pilates'],               extraTags: 5  },
-    { id: 4, role: 'PROFESIONAL',  name: 'Laurine Pigeau',      location: 'Arequipa', avatar: 'https://i.pravatar.cc/80?img=20', tags: ['Nutrición integrativa','naturopatía'], extraTags: 16 },
-  ];
+  ngOnInit(): void {
+    if (!this.isBrowser) return;
+    this.directory.get({ search: '', location: '', type: 'professionals', specialty: '', page: 0 }).subscribe({
+      next: ({ content }) => this.profiles.set(content.filter(profile => profile.photoUrl)),
+      error: () => this.profiles.set([]),
+    });
+  }
+
+  photo(profile: DirectoryProfile): string {
+    return resolveAssetUrl(profile.photoUrl) ?? '';
+  }
+
+  role(profile: DirectoryProfile): string {
+    return ROLE_LABELS[profile.profileCategory] ?? 'PROFESIONAL';
+  }
+
+  tags(profile: DirectoryProfile): string[] {
+    return profile.specialties.slice(0, VISIBLE_TAGS);
+  }
+
+  extraTags(profile: DirectoryProfile): number {
+    return Math.max(0, profile.specialties.length - VISIBLE_TAGS);
+  }
 }

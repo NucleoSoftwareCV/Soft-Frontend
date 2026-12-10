@@ -1,5 +1,5 @@
 import { LocationNoticeComponent } from '../../shared/components/event-travel/event-travel.component';
-import { Component, PLATFORM_ID } from '@angular/core';
+import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HeroComponent }              from './components/hero/hero.component';
 import { CategoriesComponent }        from './components/categories/categories.component';
@@ -42,7 +42,7 @@ export class HomeComponent implements OnInit {
     inject(EventosService);
   private readonly platformId = inject(PLATFORM_ID);
 
-  homeSections: HomeSectionViewModel[] = [];
+  readonly homeSections = signal<HomeSectionViewModel[]>([]);
 
   ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) {
@@ -52,10 +52,10 @@ export class HomeComponent implements OnInit {
     this.eventosService.getHomeSections().subscribe({
 
       next: (response) => {
-        this.homeSections = response.sections.map(section => ({
+        this.homeSections.set(response.sections.map(section => ({
           ...section,
           mappedEvents: this.convertirEventos(section.events)
-        }));
+        })));
       },
 
       error: (error) => {
