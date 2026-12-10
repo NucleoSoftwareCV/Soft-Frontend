@@ -32,6 +32,8 @@ describe('Home: secciones de eventos', () => {
 
     expect(fixture.nativeElement.querySelector('app-event-row h2')?.textContent).toContain('Esta semana');
     expect(fixture.nativeElement.textContent).toContain('Yoga al amanecer');
+    // Sin portada se usa la imagen de respaldo, nunca un <img> roto.
+    expect(fixture.nativeElement.querySelector('.er-card__img')?.getAttribute('src')).toContain('https://');
     vi.unstubAllGlobals();
   });
 });
