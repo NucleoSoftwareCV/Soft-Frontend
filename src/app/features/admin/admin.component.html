@@ -20,7 +20,7 @@
       <button
         class="erp__collapse"
         type="button"
-        [attr.aria-label]="sidebarCollapsed() ? 'Expandir menu' : 'Contraer menu'"
+        [attr.aria-label]="sidebarCollapsed() ? 'Expandir menú' : 'Contraer menú'"
         (click)="sidebarCollapsed.update(value => !value)"
       >
         @if (sidebarCollapsed()) {
@@ -106,11 +106,11 @@
 
     <button
       class="erp__logout"
-      title="Cerrar sesion"
+      title="Cerrar sesión"
       (click)="logoutConfirm.set(true)"
     >
       <svg lucideLogOut aria-hidden="true"></svg>
-      <span class="nav-label">Cerrar sesion</span>
+      <span class="nav-label">Cerrar sesión</span>
     </button>
 
   </aside>
@@ -2517,7 +2517,7 @@
 
     <button
       class="confirm-backdrop"
-      aria-label="Cancelar cierre de sesion"
+      aria-label="Cancelar cierre de sesión"
       (click)="logoutConfirm.set(false)"
     ></button>
 

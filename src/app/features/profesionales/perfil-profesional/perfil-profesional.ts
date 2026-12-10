@@ -74,6 +74,14 @@ export class PerfilProfesional implements OnInit {
     });
   }
 
+  /** Desde la ficha de una sesión se llega con `servicio`: se abre su formulario sin volver a elegirla. */
+  private preselectRequestedService(): void {
+    const requested = Number(this.queryParams().get('servicio'));
+    if (this.appointmentRequested() && this.sesiones().some(session => session.id === requested)) {
+      this.selectedAppointmentService.set(requested);
+    }
+  }
+
   reserveAppointment(): void {
     const profile = this.perfil();
     if (!profile || this.isOwnProfile() || !profile.showOneToOneSessions) return;
@@ -282,6 +290,7 @@ export class PerfilProfesional implements OnInit {
 
         next: (response) => {
           this.sesiones.set(response.content);
+          this.preselectRequestedService();
           this.sessionsLoading.set(false);
         },
 

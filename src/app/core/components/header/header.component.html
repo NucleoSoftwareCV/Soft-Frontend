@@ -88,13 +88,15 @@
           }
         </button>
 
-        <button
-          type="button"
-          class="header__search-close"
-          aria-label="Cerrar búsqueda"
-          (click)="closeSearch()">
-          <span aria-hidden="true">×</span>
-        </button>
+        @if (isSearchFocused() || searchQuery()) {
+          <button
+            type="button"
+            class="header__search-close"
+            aria-label="Cerrar búsqueda"
+            (click)="closeSearch()">
+            <span aria-hidden="true">×</span>
+          </button>
+        }
       </div>
 
       <!-- Dropdown inspiración -->

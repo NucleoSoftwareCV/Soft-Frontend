@@ -222,12 +222,12 @@ describe('AdminCampaignsComponent', () => {
     });
   });
 
-  it('helpers build slugs and edit dates in Madrid time regardless of the browser zone', () => {
+  it('helpers build slugs and edit dates in Lima time regardless of the browser zone', () => {
     expect(slugify('  Baño de Sonido & Yoga ')).toBe('bano-de-sonido-yoga');
-    // Invierno (UTC+1) y verano (UTC+2).
-    expect(toLocalInput('2026-12-20T22:00:00Z')).toBe('2026-12-20T23:00');
-    expect(fromLocalInput('2026-12-20T23:00')).toBe('2026-12-20T22:00:00.000Z');
-    expect(toLocalInput('2026-07-01T10:15:00Z')).toBe('2026-07-01T12:15');
-    expect(fromLocalInput('2026-07-01T12:15')).toBe('2026-07-01T10:15:00.000Z');
+    // Perú no tiene horario de verano: siempre UTC-5.
+    expect(toLocalInput('2026-12-20T22:00:00Z')).toBe('2026-12-20T17:00');
+    expect(fromLocalInput('2026-12-20T17:00')).toBe('2026-12-20T22:00:00.000Z');
+    expect(toLocalInput('2026-07-01T10:15:00Z')).toBe('2026-07-01T05:15');
+    expect(fromLocalInput('2026-07-01T05:15')).toBe('2026-07-01T10:15:00.000Z');
   });
 });

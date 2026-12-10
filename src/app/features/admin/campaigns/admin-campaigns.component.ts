@@ -634,8 +634,8 @@ export function slugify(text: string): string {
     .slice(0, 80);
 }
 
-/** Las fechas de campaña se editan y se muestran en hora de España, sea cual sea la zona del navegador. */
-export const CAMPAIGN_TIME_ZONE = 'Europe/Madrid';
+/** Las fechas de campaña se editan y se muestran en hora de Perú, sea cual sea la zona del navegador. */
+export const CAMPAIGN_TIME_ZONE = 'America/Lima';
 
 const zonedFormat = new Intl.DateTimeFormat('en-CA', {
   timeZone: CAMPAIGN_TIME_ZONE,
@@ -650,20 +650,20 @@ function zonedParts(epochMs: number): Record<string, number> {
   );
 }
 
-/** Diferencia (ms) entre la hora de pared de Madrid y UTC en ese instante. */
+/** Diferencia (ms) entre la hora de pared de Lima y UTC en ese instante. */
 function zoneOffset(epochMs: number): number {
   const p = zonedParts(epochMs);
   return Date.UTC(p['year'], p['month'] - 1, p['day'], p['hour'], p['minute']) - Math.floor(epochMs / 60000) * 60000;
 }
 
-/** ISO → valor de `<input type="datetime-local">` en hora de Madrid. */
+/** ISO → valor de `<input type="datetime-local">` en hora de Lima. */
 export function toLocalInput(iso: string): string {
   const p = zonedParts(new Date(iso).getTime());
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${p['year']}-${pad(p['month'])}-${pad(p['day'])}T${pad(p['hour'])}:${pad(p['minute'])}`;
 }
 
-/** Valor de `datetime-local` interpretado como hora de Madrid → ISO UTC. */
+/** Valor de `datetime-local` interpretado como hora de Lima → ISO UTC. */
 export function fromLocalInput(local: string): string {
   const [date, time] = local.split('T');
   const [y, m, d] = date.split('-').map(Number);

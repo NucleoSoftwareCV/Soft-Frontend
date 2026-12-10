@@ -1,5 +1,5 @@
 import { LocationNoticeComponent } from '../../shared/components/event-travel/event-travel.component';
-import { Component, PLATFORM_ID } from '@angular/core';
+import { Component, PLATFORM_ID, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { HeroComponent }              from './components/hero/hero.component';
 import { CategoriesComponent }        from './components/categories/categories.component';
@@ -12,6 +12,11 @@ import { CampaignBannerComponent }    from './components/campaign-banner/campaig
 import { OnInit, inject } from '@angular/core';
 import { EventosService } from '../../services/eventos.service';
 import { HomeSectionResponse, HomeEventCardResponse} from '../../shared/models/evento.model';
+import { resolveAssetUrl } from '../../shared/utils/asset-url.util';
+
+/** La misma imagen de respaldo que usan las tarjetas de Explorar. */
+const EVENT_FALLBACK_IMAGE =
+  'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=600&h=400&fit=crop&auto=format&q=80';
 
 interface HomeSectionViewModel extends HomeSectionResponse {
   mappedEvents: EventItem[];
@@ -42,7 +47,7 @@ export class HomeComponent implements OnInit {
     inject(EventosService);
   private readonly platformId = inject(PLATFORM_ID);
 
-  homeSections: HomeSectionViewModel[] = [];
+  readonly homeSections = signal<HomeSectionViewModel[]>([]);
 
   ngOnInit(): void {
     if (!isPlatformBrowser(this.platformId)) {
@@ -52,10 +57,10 @@ export class HomeComponent implements OnInit {
     this.eventosService.getHomeSections().subscribe({
 
       next: (response) => {
-        this.homeSections = response.sections.map(section => ({
+        this.homeSections.set(response.sections.map(section => ({
           ...section,
           mappedEvents: this.convertirEventos(section.events)
-        }));
+        })));
       },
 
       error: (error) => {
@@ -88,9 +93,9 @@ export class HomeComponent implements OnInit {
 
     host: event.organizerName,
 
-    hostAvatar: event.organizerPhotoUrl ?? '',
+    hostAvatar: resolveAssetUrl(event.organizerPhotoUrl),
 
-    image: this.optimizarImagen(event.coverImageUrl),
+    image: this.optimizarImagen(resolveAssetUrl(event.coverImageUrl)),
 
     averageRating: event.averageRating ?? null,
     reviewCount: event.reviewCount ?? 0,
@@ -104,7 +109,7 @@ export class HomeComponent implements OnInit {
 private optimizarImagen(url: string | null): string {
 
   if (!url) {
-    return '';
+    return EVENT_FALLBACK_IMAGE;
   }
 
   if (url.includes('images.unsplash.com')) {

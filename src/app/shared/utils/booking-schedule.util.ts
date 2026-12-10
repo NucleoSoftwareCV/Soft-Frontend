@@ -1,7 +1,7 @@
 import type { MyBooking } from '../../services/checkout.service';
 
 function isScheduledStatus(status: MyBooking['status']): boolean {
-  return ['PENDIENTE', 'PENDING', 'ACEPTADA', 'CONFIRMADA', 'CONFIRMED'].includes(status);
+  return ['PENDIENTE', 'PENDING', 'ACEPTADA', 'CONFIRMADA', 'CONFIRMED', 'REPROGRAMACION_PROPUESTA'].includes(status);
 }
 
 export function isActiveEventReservation(booking: MyBooking, now = Date.now()): boolean {

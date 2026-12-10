@@ -1,11 +1,13 @@
 import { Component, computed, DestroyRef, inject, OnInit, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { catchError, EMPTY, finalize } from 'rxjs';
+import { catchError, EMPTY, finalize, forkJoin, map, of } from 'rxjs';
 
+import { AppointmentService } from '../../services/appointment.service';
 import { CheckoutService, MyBooking } from '../../services/checkout.service';
 import { ClientPreferencesService } from '../../services/client-preferences.service';
 import { ClientInterestCategoryResponse } from '../../shared/models/client-preferences.model';
+import { appointmentAsPayment, isActiveAppointmentReservation } from '../../shared/utils/appointment-booking.util';
 import { getScheduledBookings } from '../../shared/utils/booking-schedule.util';
 import { bookingStatusLabel } from '../../shared/utils/booking-status.util';
 
@@ -31,12 +33,14 @@ function calendarDate(date: Date) {
 })
 export class MiAgendaComponent implements OnInit {
   private readonly checkoutService = inject(CheckoutService);
+  private readonly appointmentService = inject(AppointmentService);
   private readonly preferencesService = inject(ClientPreferencesService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly myBookings = signal<MyBooking[]>([]);
 
   readonly bookingsLoading = signal(false);
   readonly bookingsError = signal<string | null>(null);
+  readonly appointmentsFailed = signal(false);
   readonly preferencias = signal<ClientInterestCategoryResponse[]>([]);
   readonly selectedDay = signal<number | null>(null);
 
@@ -44,7 +48,8 @@ export class MiAgendaComponent implements OnInit {
   readonly statusLabel = bookingStatusLabel;
 
   isAwaitingAction(booking: MyBooking): boolean {
-    return booking.status === 'PENDIENTE' || booking.status === 'PENDING' || booking.status === 'ACEPTADA';
+    return booking.status === 'PENDIENTE' || booking.status === 'PENDING' || booking.status === 'ACEPTADA'
+      || booking.status === 'REPROGRAMACION_PROPUESTA';
   }
 
   private readonly proximasReservas = computed(() => {
@@ -123,8 +128,22 @@ export class MiAgendaComponent implements OnInit {
 
     this.bookingsLoading.set(true);
     this.bookingsError.set(null);
-    this.checkoutService.getMyBookings()
+    this.appointmentsFailed.set(false);
+    forkJoin([
+      this.checkoutService.getMyBookings(),
+      // Un cliente sin citas 1:1 no debe quedarse sin ver sus eventos si esta consulta falla.
+      this.appointmentService.myAppointments().pipe(catchError(() => {
+        this.appointmentsFailed.set(true);
+        return of([]);
+      })),
+    ])
       .pipe(
+        map(([bookings, appointments]) => [
+          ...bookings,
+          ...appointments
+            .filter(item => item.status === 'CONFIRMADA' || isActiveAppointmentReservation(item))
+            .map(appointmentAsPayment),
+        ]),
         takeUntilDestroyed(this.destroyRef),
         finalize(() => this.bookingsLoading.set(false)),
       )

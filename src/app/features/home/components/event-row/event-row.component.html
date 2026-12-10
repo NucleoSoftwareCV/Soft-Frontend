@@ -245,6 +245,7 @@
 
                     <div class="er-card__host">
 
+                      @if (event.hostAvatar) {
                       <img
                         [src]="event.hostAvatar"
                         [alt]="event.host"
@@ -253,6 +254,7 @@
                         height="24"
                         loading="lazy"
                       />
+                      }
 
                       <span class="er-card__host-name">
                         {{ event.host }}

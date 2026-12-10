@@ -88,7 +88,7 @@ export class CampaignBannerComponent implements OnInit, OnDestroy {
     return new Intl.DateTimeFormat('es-ES', {
       day: 'numeric',
       month: 'long',
-      timeZone: 'Europe/Madrid',
+      timeZone: 'America/Lima',
     }).format(new Date(iso));
   }
 }

@@ -48,6 +48,18 @@ export class SesionDetalleComponent implements OnInit {
     this.router.navigate(['/sesiones']);
   }
 
+  /** El formulario de reserva vive en el perfil del profesional; se abre con esta sesión ya elegida. */
+  reservar(slug: string, serviceId: number): void {
+    const target = this.router.createUrlTree(['/profesionales', slug], {
+      queryParams: { reservar: '1', servicio: serviceId }, fragment: 'citas',
+    });
+    if (this.authService.isLoggedIn) {
+      void this.router.navigateByUrl(target);
+      return;
+    }
+    void this.router.navigate(['/auth/login'], { queryParams: { returnUrl: this.router.serializeUrl(target) } });
+  }
+
   toggleFollow(): void {
     const professionalId = this.sesion()?.specialistId;
     if (!professionalId || this.followLoading()) return;
@@ -90,7 +102,7 @@ export class SesionDetalleComponent implements OnInit {
         this.showUnfollowDialog.set(false);
       },
       error: () => {
-        this.followError.set('No pudimos actualizar el seguimiento. Intentalo de nuevo.');
+        this.followError.set('No pudimos actualizar el seguimiento. Inténtalo de nuevo.');
         this.followLoading.set(false);
       },
     });

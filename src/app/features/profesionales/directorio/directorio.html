@@ -88,7 +88,7 @@
             </div>
             <div class="profile-offer">
               @if (profile.priceFrom !== null) {
-                <strong>Desde {{ price(profile.priceFrom, profile.currency) }}</strong>
+                <strong>{{ priceFromLabel(profile.priceFrom, profile.currency) }}</strong>
                 @if (profile.nextStartsAt) {
                   <span class="next-date">{{ date(profile.nextStartsAt) }} <small>(hora de Perú)</small></span>
                 } @else {
@@ -136,7 +136,7 @@
                 }
               </div>
               <div class="featured-price">
-                @if (service.price !== null) { <strong>Desde {{ price(service.price, service.currency) }}</strong> }
+                @if (service.price !== null) { <strong>{{ priceFromLabel(service.price, service.currency) }}</strong> }
                 <span>{{ service.startsAt ? date(service.startsAt) + ' (hora de Perú)' : (service.type === 'EVENT' ? 'Sin próximas fechas programadas' : 'Horario a coordinar') }}</span>
               </div>
               <a class="search-button" [routerLink]="serviceRoute(service)">

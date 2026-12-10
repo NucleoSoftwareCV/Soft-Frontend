@@ -56,6 +56,8 @@
 .session-meta strong { color:#07515d; }
 .session-meta span { display:inline-flex; align-items:center; gap:6px; color:rgb(97, 117, 87)}
 .session-meta svg { width:16px; height:16px; color:#4c8c2a; }
+.reserve-button { min-height:46px; width:100%; margin-bottom:10px; border:0; border-radius:7px; background:#004e59; color:#fff; font:700 .95rem Arial,sans-serif; cursor:pointer; }
+.reserve-button:hover { background:#00646f; }
 .whatsapp-button { min-height:46px; display:flex; align-items:center; justify-content:center; gap:9px; border-radius:7px; background:#25d366; color:#fff; font:700 .95rem Arial,sans-serif; text-decoration:none; }
 .whatsapp-button:hover { background:#1fbe59; }
 .whatsapp-button svg { width:19px; height:19px; }

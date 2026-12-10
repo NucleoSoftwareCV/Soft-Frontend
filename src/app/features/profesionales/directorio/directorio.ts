@@ -6,7 +6,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, catchError, of, switchMap } from 'rxjs';
 import { AppIcon } from '../../../shared/components/icon/icon';
 import { SpecialistProfileService } from '../../../services/profesionales.service';
-import { formatDisplayPrice } from '../../../shared/utils/moneda.util';
+import { formatDisplayPrice, isFreePrice } from '../../../shared/utils/moneda.util';
 import { specialtyLabel } from '../../../shared/utils/specialty-label.util';
 import {
   DirectoryFeaturedService, DirectoryProfile, DirectoryType,
@@ -129,8 +129,8 @@ export class Directorio implements OnInit {
     return new Intl.NumberFormat('es-PE', { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value);
   }
 
-  price(value: number, currency: string | null): string {
-    return formatDisplayPrice(value, currency);
+  priceFromLabel(value: number, currency: string | null): string {
+    return isFreePrice(value) ? 'Gratis' : `Desde ${formatDisplayPrice(value, currency)}`;
   }
 
   date(value: string): string {

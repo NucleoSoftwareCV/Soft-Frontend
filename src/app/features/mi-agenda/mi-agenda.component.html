@@ -11,6 +11,9 @@
   } @else {
     <div class="agenda-layout">
       <div class="agenda-main">
+        @if (appointmentsFailed()) {
+          <p role="status">No pudimos cargar tus citas 1:1. Puedes verlas en «Todas las reservas».</p>
+        }
 
         <!-- Próxima experiencia destacada -->
         @if (proximaReserva(); as proxima) {

@@ -20,7 +20,7 @@ import { EventoCardComponent } from '../../shared/components/evento-card/evento-
 import { CampaignDetail, CampaignMyEntries } from '../../shared/models/campania.model';
 import { EventCardResponse } from '../../shared/models/evento.model';
 
-const ZONE = 'Europe/Madrid';
+const ZONE = 'America/Lima';
 const PREVIEW_SIZE = 8;
 
 interface KeyDate {

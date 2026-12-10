@@ -59,7 +59,10 @@ describe('HeaderComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('uses the first available city as the dynamic label when no city filter is selected', () => {
+  it('muestra «Tu ciudad» hasta que se elige una y después su nombre', () => {
+    expect(component.selectedCityName()).toBe('Tu ciudad');
+
+    component.selectInterestCity('1');
     expect(component.selectedCityName()).toBe('Valencia');
   });
 
@@ -97,6 +100,7 @@ describe('HeaderComponent', () => {
   it('submits a valid email, shows a loading state and a success toast with the city name', () => {
     vi.spyOn(toastService, 'success');
     component.toggleCity();
+    component.selectInterestCity('1');
     component.onCityInterestEmailInput('usuaria@example.com');
 
     component.submitCityInterest();
@@ -113,6 +117,7 @@ describe('HeaderComponent', () => {
 
   it('shows an inline error and keeps the popover open when the backend request fails', () => {
     component.toggleCity();
+    component.selectInterestCity('1');
     component.onCityInterestEmailInput('usuaria@example.com');
 
     component.submitCityInterest();

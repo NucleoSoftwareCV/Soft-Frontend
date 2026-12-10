@@ -8,6 +8,7 @@ export function bookingStatusLabel(booking: Pick<MyBooking, 'status' | 'cancella
     case 'ACEPTADA': return 'Aceptada, pendiente de pago';
     case 'CONFIRMED':
     case 'CONFIRMADA': return 'Confirmada y pagada';
+    case 'REPROGRAMACION_PROPUESTA': return 'Cambio de horario propuesto';
     case 'CANCELADA':
       if (booking.cancellationCause === 'RECHAZADA') return 'Rechazada';
       if (booking.cancellationCause === 'EXPIRADA') return 'Vencida';

@@ -27,8 +27,8 @@
             <svg lucideX aria-hidden="true"></svg>
           </button>
           <p class="eyebrow">PERSONALIZA TU EXPERIENCIA</p>
-          <h1>¿Que te interesa?</h1>
-          <p>Elige uno o varios temas para mostrarte eventos y experiencias mas afines a ti.</p>
+          <h1>¿Qué te interesa?</h1>
+          <p>Elige uno o varios temas para mostrarte eventos y experiencias más afines a ti.</p>
           <span class="requirement">Selecciona al menos un tema</span>
         </header>
 
@@ -73,7 +73,7 @@
           <p class="eyebrow">OONA</p>
           <h1>¡Felicidades!</h1>
           <p class="success-state__lead">Ya has creado tu cuenta en Oona.</p>
-          <p>Tus temas favoritos ya estan guardados. Puedes completar tu perfil ahora o hacerlo mas tarde.</p>
+          <p>Tus temas favoritos ya están guardados. Puedes completar tu perfil ahora o hacerlo más tarde.</p>
           <div class="success-state__actions">
             <button class="button button--primary" type="button" (click)="startPreferences()">
               Completar perfil <svg lucideArrowRight aria-hidden="true"></svg>
@@ -111,7 +111,7 @@
             </button>
           </div>
         }
-        <button class="button-link" type="button" (click)="skipEvents()">Saltar valoracion</button>
+        <button class="button-link" type="button" (click)="skipEvents()">Saltar valoración</button>
       }
 
       @if (step() === 'city') {
@@ -172,7 +172,7 @@
       @if (step() === 'modality') {
         <header class="step-header">
           <h1>¿Online o presencial?</h1>
-          <p>¿Como prefieres asistir a los eventos?</p>
+          <p>¿Cómo prefieres asistir a los eventos?</p>
         </header>
         <div class="modality-list">
           <button class="choice-card choice-card--modality" type="button" [class.is-selected]="selectedModality() === 'PRESENCIAL'" (click)="selectedModality.set(EventModality.PRESENCIAL)">
