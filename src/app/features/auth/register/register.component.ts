@@ -4,6 +4,7 @@ import { RouterLink, Router, ActivatedRoute } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { AuthService } from '../../../core/services/auth.service';
 import { GoogleIdentityService } from '../../../core/services/google-identity.service';
+import { usernameFromEmail } from '../../../shared/utils/username.util';
 
 @Component({
   selector: 'app-register',
@@ -81,7 +82,7 @@ export class RegisterComponent {
     this.isLoading.set(true);
     this.errorMessage.set(null);
 
-    const generatedUsername = this.email().split('@')[0] + Math.floor(100 + Math.random() * 900);
+    const generatedUsername = usernameFromEmail(this.email());
 
     this.authService.register({
       username: generatedUsername,
