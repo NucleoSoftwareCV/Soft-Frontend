@@ -19,7 +19,7 @@
         @for (cat of categories(); track cat.id) {
           <li class="categories__item">
             <a routerLink="/explorar" (click)="selectCategory(cat.name)" class="categories__link"
-              [attr.aria-label]="cat.name" [attr.title]="cat.name">
+              [attr.aria-label]="specialtyLabel(cat.name)" [attr.title]="specialtyLabel(cat.name)">
               <span
                 class="categories__icon"
                 aria-hidden="true"
@@ -31,7 +31,7 @@
                   width="88" height="88" alt="" loading="lazy" decoding="async"
                   (error)="useFallbackPhoto($event)" />
               </span>
-              <span class="categories__label">{{ cat.name }}</span>
+              <span class="categories__label">{{ specialtyLabel(cat.name) }}</span>
             </a>
           </li>
         }

@@ -1,3 +1,4 @@
+import { specialtyLabel } from '../../shared/utils/specialty-label.util';
 import { Component, OnInit, inject, signal,  } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -24,6 +25,7 @@ import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/c
   styleUrls: ['./sesion-detalle.css']
 })
 export class SesionDetalleComponent implements OnInit {
+  readonly specialtyLabel = specialtyLabel;
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly oneToOneServices = inject(OneToOneServicesService);

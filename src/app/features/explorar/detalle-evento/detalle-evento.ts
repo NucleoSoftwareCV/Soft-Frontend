@@ -318,10 +318,14 @@ export class DetalleEvento implements OnDestroy{
   }
 
   private galleryImages(): string[] {
-    const images = this.evento()?.images ?? [];
-    return images
+    const event = this.evento();
+    if (!event) return [];
+
+    const images = (event.images ?? [])
       .map(image => this.eventosService.resolveAssetUrl(image.url))
       .filter((url): url is string => !!url);
+    const cover = this.eventosService.resolveAssetUrl(event.coverImageUrl);
+    return images.length ? images : cover ? [cover] : [];
   }
 
   hasGalleryImages(): boolean {

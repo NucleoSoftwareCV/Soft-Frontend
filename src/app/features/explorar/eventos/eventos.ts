@@ -6,6 +6,7 @@ import {
   computed,
   effect,
   inject,
+  input,
   signal,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -35,6 +36,7 @@ import { categoryIcon } from '../../../shared/utils/category-icon.util';
 import { EventsMapPanelComponent } from './events-map-panel.component';
 import { isFreePrice } from '../../../shared/utils/moneda.util';
 import { AdvancedEventFiltersComponent } from './advanced-event-filters.component';
+import { specialtyLabel } from '../../../shared/utils/specialty-label.util';
 
 interface EventSortOption {
   label: string;
@@ -64,6 +66,8 @@ interface CatalogPage {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class Eventos {
+  readonly fixedExperienceType = input<string>();
+  readonly specialtyLabel = specialtyLabel;
   private readonly eventosService = inject(EventosService);
   private readonly campaniasService = inject(CampaniasService);
   private readonly filtrosService = inject(FiltrosService);
@@ -217,6 +221,7 @@ export class Eventos {
 
     effect((onCleanup) => {
       const filters = this.buildFilters();
+      const fixedType = this.fixedExperienceType();
       const session = this.authService.currentUser();
 
       // Las recomendaciones no conocen las campañas: con el filtro activo se usa el catálogo.
@@ -247,6 +252,9 @@ export class Eventos {
 
       queueMicrotask(() => {
         if (cancelled) {
+          return;
+        }
+        if (fixedType && filters.experienceTypeId === undefined) {
           return;
         }
 
@@ -810,9 +818,16 @@ export class Eventos {
     this.eventosService.getExperienceTypes().subscribe({
       next: (types) => {
         this.experienceTypes.set(types);
+        const fixedType = this.fixedExperienceType();
+        if (fixedType && this.experienceTypeIdFor(fixedType) === undefined) {
+          this.error.set('Los retiros no están disponibles en este momento.');
+        }
       },
       error: () => {
         this.experienceTypes.set([]);
+        if (this.fixedExperienceType()) {
+          this.error.set('No pudimos cargar los retiros. Inténtalo nuevamente.');
+        }
       },
     });
   }
@@ -929,7 +944,7 @@ export class Eventos {
 
       categoryIds: categoryIds.length ? categoryIds : undefined,
 
-      experienceTypeId: this.experienceTypeIdFor(this.filterTypes()[0]),
+      experienceTypeId: this.experienceTypeIdFor(this.fixedExperienceType() ?? this.filterTypes()[0]),
 
       cityName: this.filterCity() !== 'Todas' ? this.filterCity() : undefined,
 

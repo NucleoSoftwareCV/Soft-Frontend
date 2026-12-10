@@ -24,7 +24,7 @@ export class FooterComponent {
     {
       title: 'COMUNIDAD',
       links: [
-        { label: 'Crear cuenta', path: '/auth/login' },
+        { label: 'Crear cuenta', path: '/auth/register' },
         { label: 'Iniciar sesión', path: '/auth/login' },
         { label: 'Grupo WhatsApp', href: 'https://wa.me/34600000000' },
       ],

@@ -1,3 +1,4 @@
+import { specialtyLabel } from '../../utils/specialty-label.util';
 import { EventRatingComponent } from '../event-rating/event-rating.component';
 import { EventTravelComponent } from '../event-travel/event-travel.component';
 import { Component, input } from '@angular/core';
@@ -21,6 +22,7 @@ const FALLBACK_IMAGE =
   styleUrl: './evento-card.component.css',
 })
 export class EventoCardComponent {
+  readonly specialtyLabel = specialtyLabel;
   readonly evento = input.required<EventCardResponse>();
 
   assetUrl(url: string | null | undefined): string {

@@ -71,7 +71,7 @@
 
     <section class="detail-section" *ngIf="current.workTopics.length">
       <h2>Esta sesión puede ayudar con</h2>
-      <div class="topic-list"><span *ngFor="let topic of current.workTopics">{{ topic }}</span></div>
+      <div class="topic-list"><span *ngFor="let topic of current.workTopics">{{ specialtyLabel(topic) }}</span></div>
     </section>
 
     <section class="detail-section" *ngIf="current.techniques.length">
@@ -79,7 +79,7 @@
       <ul>
         <li *ngFor="let technique of current.techniques">
           <span class="puntito" aria-hidden="true"></span>
-          <span class="puntito2">{{ technique }}</span>
+          <span class="puntito2">{{ specialtyLabel(technique) }}</span>
         </li>
       </ul>
     </section>

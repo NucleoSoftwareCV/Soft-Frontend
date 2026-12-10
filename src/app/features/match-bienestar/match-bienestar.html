@@ -80,7 +80,7 @@
           <div class="match-form__group match-form__group--full">
             <label for="exactZone" class="match-form__label">Ciudad / zona exacta *</label>
             <input type="text" id="exactZone" name="exactZone" [(ngModel)]="exactZone" required
-              placeholder="Ej: Arequipa, Sagunto, Denia, El Carmen, Alboraya..." class="match-form__input" />
+              placeholder="Ej.: Arequipa, Trujillo, Cusco, Lima…" class="match-form__input" />
           </div>
 
           <!-- Género -->
@@ -122,7 +122,7 @@
                 [class.match-cat-card--selected]="selectedCategories().has(cat.id)"
                 [disabled]="!selectedCategories().has(cat.id) && selectedCategories().size >= 3">
                 <span class="match-cat-card__icon">{{ getCategoryIcon(cat.name) }}</span>
-                <span class="match-cat-card__name">{{ cat.name }}</span>
+                <span class="match-cat-card__name">{{ specialtyLabel(cat.name) }}</span>
               </button>
               }
             </div>

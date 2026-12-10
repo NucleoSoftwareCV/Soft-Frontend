@@ -1,3 +1,4 @@
+import { specialtyLabel } from '../../../../shared/utils/specialty-label.util';
 import { Component, inject, PLATFORM_ID, signal, output } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
@@ -20,6 +21,7 @@ import { resolveAssetUrl } from '../../../../shared/utils/asset-url.util';
   styleUrl: './hero.component.css',
 })
 export class HeroComponent {
+  readonly specialtyLabel = specialtyLabel;
   private readonly router = inject(Router);
   private readonly searchService = inject(SearchService);
   private readonly filtrosService = inject(FiltrosService);

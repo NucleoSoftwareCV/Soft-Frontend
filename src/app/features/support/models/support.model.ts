@@ -22,6 +22,7 @@ export const STATUSES = [
 export const PRIORITIES = ['BAJA', 'MEDIA', 'ALTA', 'CRITICA'] as const;
 
 const LABELS: Partial<Record<string, string>> = {
+  REWARDS: 'Puntos',
   TECNICO: 'Técnico',
   EN_REVISION: 'En revisión',
   ESPERANDO_USUARIO: 'Esperando al usuario',
