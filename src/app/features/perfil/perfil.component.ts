@@ -8,6 +8,7 @@ import { FollowedProfessionalResponse } from '../../shared/models/professional-f
 import { FavoritesService } from '../../services/favorites.service';
 import { FavoriteResponse } from '../../shared/models/favorites.model';
 import { AppointmentReceipt, AppointmentService, appointmentDate } from '../../services/appointment.service';
+import { appointmentAsPayment, isActiveAppointmentReservation } from '../../shared/utils/appointment-booking.util';
 import { CheckoutService, MyBooking } from '../../services/checkout.service';
 import { ConfirmDialogComponent } from '../../shared/components/confirm-dialog/confirm-dialog';
 import { BookingPaymentDialogComponent } from '../../shared/components/booking-payment-dialog/booking-payment-dialog.component';
@@ -53,29 +54,13 @@ interface ItemCreado {
   asistentes: { nombre: string; email: string; fecha: string }[];
 }
 
-export function isActiveAppointmentReservation(appointment: AppointmentReceipt, now = Date.now()): boolean {
-  if (Date.parse(appointment.startsAt) <= now) return false;
-  if (!['PENDIENTE', 'ACEPTADA', 'CONFIRMADA', 'REPROGRAMACION_PROPUESTA'].includes(appointment.status)) return false;
-  const requiresValidHold = appointment.status !== 'CONFIRMADA';
-  return !requiresValidHold || !appointment.expiresAt || Date.parse(appointment.expiresAt) > now;
-}
+export { appointmentAsPayment, isActiveAppointmentReservation };
 
 /** Cita aceptada por el profesional cuyo plazo de pago sigue abierto. */
 export function isAppointmentPayable(appointment: AppointmentReceipt, now = Date.now()): boolean {
   return appointment.status === 'ACEPTADA' && !!appointment.orderCode
     && Date.parse(appointment.startsAt) > now
     && (!appointment.paymentDeadline || Date.parse(appointment.paymentDeadline) > now);
-}
-
-/** El diálogo de pago de reservas también cobra citas: comparten orden, Visa y Yape. */
-export function appointmentAsPayment(appointment: AppointmentReceipt): MyBooking {
-  return {
-    code: appointment.code, orderCode: appointment.orderCode, paymentDeadline: appointment.paymentDeadline,
-    status: appointment.status, quantity: 1, totalAmount: appointment.price, currency: appointment.currency,
-    createdAt: appointment.startsAt, eventId: appointment.serviceId, eventTitle: appointment.title,
-    occurrenceStartsAt: appointment.startsAt, modality: appointment.modality,
-    locationName: appointment.venue?.name ?? null, cityName: null,
-  };
 }
 
 export function isAppointmentProposalAvailable(appointment: AppointmentReceipt, now = Date.now()): boolean {

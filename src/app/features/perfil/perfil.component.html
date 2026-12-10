@@ -110,7 +110,7 @@
                     <p class="item-desc">{{ item.descripcion || 'Sin descripción' }}</p>
                     <div class="item-meta">
                       <span>📍 {{ item.ubicacion || 'Sin ubicación' }}</span>
-                      <span>💶 {{ item.precio > 0 ? 'S/ ' + item.precio : 'Gratis' }}</span>
+                      <span>💵 {{ item.precio > 0 ? 'S/ ' + item.precio : 'Gratis' }}</span>
                       <span>📅 {{ item.cuando || (item.fecha | slice:0:10) }}</span>
                       <span>👥 {{ item.plazasOcupadas }}/{{ item.plazas }} plazas</span>
                     </div>
