@@ -1,5 +1,5 @@
 import { DatePipe, isPlatformBrowser } from '@angular/common';
-import { Component, DestroyRef, PLATFORM_ID, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, PLATFORM_ID, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { LucideCircleAlert, LucideX } from '@lucide/angular';
@@ -12,7 +12,7 @@ export const CANCELLATION_CHECK_INTERVAL_MS = 60_000;
 /** Las cancelaciones más antiguas no se avisan (p. ej. al iniciar sesión tras mucho tiempo). */
 const MAX_NOTICE_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 
-/** Avisa al cliente cuando una reserva suya fue rechazada por el profesional o expiró sin pago. */
+/** Avisa al cliente cuando una reserva suya fue rechazada por el profesional, expiró sin pago o se quedó sin evento. */
 @Component({
   selector: 'app-booking-cancellation-notice',
   standalone: true,
@@ -43,6 +43,9 @@ export class BookingCancellationNoticeComponent {
       });
     });
   }
+
+  /** Esas reservas pueden estar pagadas: no se puede decir que no hubo cobro. */
+  readonly hasCancelledEvent = computed(() => this.notices().some(b => b.cancellationCause === 'EVENTO_CANCELADO'));
 
   dismiss(): void {
     const user = this.auth.currentUser();

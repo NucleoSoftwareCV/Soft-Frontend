@@ -27,13 +27,22 @@
                 El profesional rechazó la reserva.
                 @if (booking.cancellationReason) { <span>Motivo: «{{ booking.cancellationReason }}».</span> }
               </p>
+            } @else if (booking.cancellationCause === 'EVENTO_CANCELADO') {
+              <p>
+                El evento ya no se celebrará en esta fecha.
+                @if (booking.totalAmount > 0) {
+                  Si ya pagaste, <a routerLink="/soporte/reembolsos/nuevo" (click)="dismiss()">solicita el reembolso</a>.
+                }
+              </p>
             } @else {
               <p>La reserva expiró porque el pago no se completó a tiempo. La plaza quedó libre.</p>
             }
           </li>
         }
       </ul>
-      <p class="notice__hint">{{ notices().length === 1 ? 'No se realizó ningún cobro por esta reserva.' : 'No se realizó ningún cobro por estas reservas.' }}</p>
+      @if (!hasCancelledEvent()) {
+        <p class="notice__hint">{{ notices().length === 1 ? 'No se realizó ningún cobro por esta reserva.' : 'No se realizó ningún cobro por estas reservas.' }}</p>
+      }
 
       <footer class="notice__actions">
         <a class="notice__button notice__button--secondary" routerLink="/perfil" [queryParams]="{ tab: 'reservas' }" (click)="dismiss()">

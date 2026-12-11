@@ -70,8 +70,8 @@ export interface MyBooking {
   locationName: string | null;
   cityName: string | null;
   cancelledAt?: string | null;
-  /** RECHAZADA: la rechazó el profesional. CLIENTE: la canceló el cliente. EXPIRADA: venció su plazo. */
-  cancellationCause?: 'RECHAZADA' | 'EXPIRADA' | 'CLIENTE' | null;
+  /** RECHAZADA: la rechazó el profesional. CLIENTE: la canceló el cliente. EXPIRADA: venció su plazo. EVENTO_CANCELADO: se canceló el evento o su fecha. */
+  cancellationCause?: 'RECHAZADA' | 'EXPIRADA' | 'CLIENTE' | 'EVENTO_CANCELADO' | null;
   cancellationReason?: string | null;
 }
 
