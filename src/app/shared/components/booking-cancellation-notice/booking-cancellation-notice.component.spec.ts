@@ -69,6 +69,16 @@ describe('BookingCancellationNoticeComponent', () => {
     expect(fixture.nativeElement.querySelector('[role="alertdialog"]')).toBeNull();
   });
 
+  it('con el evento cancelado ofrece el reembolso y no dice que no hubo cobro', () => {
+    bookings = [booking('EVT', { cancellationCause: 'EVENTO_CANCELADO', cancellationReason: 'El evento fue cancelado' })];
+    currentUser.set({ id: 7, roles: ['USER'] });
+    const element: HTMLElement = render().nativeElement;
+    expect(element.textContent).toContain('El evento ya no se celebrará');
+    expect(element.querySelector('a[href="/soporte/reembolsos/nuevo"]')).toBeTruthy();
+    expect(element.textContent).not.toContain('No se realizó ningún cobro');
+    expect(element.textContent).not.toContain('expiró');
+  });
+
   it('shows recent rejections and expirations with their reason', () => {
     currentUser.set({ id: 7, roles: ['USER'] });
     const fixture = render();

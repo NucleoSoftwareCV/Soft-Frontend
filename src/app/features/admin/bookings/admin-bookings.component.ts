@@ -10,6 +10,7 @@ const CANCELLATION_LABELS: Record<string, string> = {
   RECHAZADA: 'Rechazada por el profesional',
   CLIENTE: 'Cancelada por el cliente',
   EXPIRADA: 'Vencida',
+  EVENTO_CANCELADO: 'Evento cancelado',
 };
 
 /** Supervisión de reservas, pagos y cancelaciones. La gestión de cada reserva es del profesional. */

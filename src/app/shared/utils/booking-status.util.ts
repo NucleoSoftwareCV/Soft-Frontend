@@ -12,6 +12,7 @@ export function bookingStatusLabel(booking: Pick<MyBooking, 'status' | 'cancella
     case 'CANCELADA':
       if (booking.cancellationCause === 'RECHAZADA') return 'Rechazada';
       if (booking.cancellationCause === 'EXPIRADA') return 'Vencida';
+      if (booking.cancellationCause === 'EVENTO_CANCELADO') return 'Evento cancelado';
       return 'Cancelada';
     default: return booking.status;
   }

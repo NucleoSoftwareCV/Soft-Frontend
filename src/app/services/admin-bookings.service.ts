@@ -24,7 +24,7 @@ export interface AdminBooking {
   paymentMethod: string | null;
   paidAt: string | null;
   cancelledAt: string | null;
-  cancellationCause: 'RECHAZADA' | 'EXPIRADA' | 'CLIENTE' | null;
+  cancellationCause: 'RECHAZADA' | 'EXPIRADA' | 'CLIENTE' | 'EVENTO_CANCELADO' | null;
   cancellationReason: string | null;
   createdAt: string;
 }
