@@ -22,7 +22,9 @@ class TestPanel {
 }
 
 @Component({ selector: 'app-advanced-event-filters', standalone: true, template: '' })
-class TestAdvancedFilters {}
+class TestAdvancedFilters {
+  fixedExperienceType = input<string>();
+}
 
 const campaign: CampaignSummary = {
   slug: 'sorteo-bienestar',

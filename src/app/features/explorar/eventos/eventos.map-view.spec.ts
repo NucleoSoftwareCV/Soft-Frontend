@@ -20,7 +20,9 @@ class TestPanel {
 }
 
 @Component({ selector: 'app-advanced-event-filters', standalone: true, template: '' })
-class TestAdvancedFilters {}
+class TestAdvancedFilters {
+  fixedExperienceType = input<string>();
+}
 
 describe('Selector Cuadrícula / Mapa', () => {
   it('sustituye el listado por el mapa y permite regresar a la cuadrícula', async () => {

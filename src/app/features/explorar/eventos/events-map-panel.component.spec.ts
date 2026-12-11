@@ -37,7 +37,7 @@ describe('Mapa general de Explorar', () => {
     http.expectOne(req => req.url.endsWith('/events/map'))
       .flush({ content: [], number: 0, totalPages: 0 });
     fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Todavía no hay eventos');
+    expect(fixture.nativeElement.textContent).toContain('no hay próximos eventos presenciales');
   });
 
   it('cancela la petición pendiente al cerrar el mapa', () => {
@@ -109,7 +109,7 @@ describe('Mapa general de Explorar', () => {
       .flush({ content: [], number: 0, totalPages: 0 });
     fixture.detectChanges();
     expect(fixture.componentInstance.displayPoints()).toEqual([]);
-    expect(fixture.nativeElement.textContent).toContain('latitud y longitud');
+    expect(fixture.nativeElement.textContent).toContain('no hay próximos eventos presenciales');
     expect(fixture.nativeElement.textContent).not.toContain('Probar');
   });
 });
