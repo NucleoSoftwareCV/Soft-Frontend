@@ -1,5 +1,5 @@
 import { EventTravelComponent } from '../../../shared/components/event-travel/event-travel.component';
-import { Component, HostListener, PLATFORM_ID, computed, inject, signal, OnDestroy } from '@angular/core';
+import { Component, HostListener, PLATFORM_ID, computed, inject, signal, OnDestroy, DestroyRef } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subject, takeUntil } from 'rxjs';
 import { EventReviewsService } from '../../../services/event-reviews.service';
@@ -10,8 +10,10 @@ import { FormsModule } from '@angular/forms';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 import { EventosService } from '../../../services/eventos.service';
+import { EventManagementService } from '../../../services/event-management.service';
 import { ProfessionalFollowService } from '../../../services/professional-follow.service';
 import { EventCardResponse, EventDetailResponse, EventOccurrenceResponse } from '../../../shared/models/evento.model';
+import { EventItineraryItemResponse } from '../../../shared/models/event-management.model';
 import { AuthService } from '../../../core/services/auth.service';
 import { FavoritesService } from '../../../services/favorites.service';
 import { CheckoutService, MyBooking } from '../../../services/checkout.service';
@@ -37,12 +39,14 @@ import { EventMapPoint, hasMapCoordinates } from '../../../shared/models/event-m
 })
 export class DetalleEvento implements OnDestroy{
   private eventLoadVersion = 0;
+  private readonly destroyRef = inject(DestroyRef);
   private readonly reviewsService = inject(EventReviewsService);
   private readonly reviewRequestsCancelled$ = new Subject<void>();
   private readonly reviewListCancelled$ = new Subject<void>();
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly eventosService = inject(EventosService);
+  private readonly eventManagementService = inject(EventManagementService);
   private readonly followService = inject(ProfessionalFollowService);
   private readonly authService = inject(AuthService);
   private readonly favoritesService = inject(FavoritesService);
@@ -53,6 +57,7 @@ export class DetalleEvento implements OnDestroy{
   private carouselInterval?: ReturnType<typeof setInterval>;
 
   evento = signal<EventDetailResponse | null>(null);
+  itinerario = signal<EventItineraryItemResponse[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);
   favorito = computed(() => {
@@ -476,24 +481,37 @@ export class DetalleEvento implements OnDestroy{
 
   private updateFollow(shouldFollow: boolean): void {
     const professionalId = this.evento()?.organizer?.id;
+
     if (!professionalId || this.followLoading()) return;
 
     this.followLoading.set(true);
     this.followError.set(null);
+
     const request = shouldFollow
       ? this.followService.follow(professionalId)
       : this.followService.unfollow(professionalId);
 
-    request.subscribe({
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: response => {
+        if (this.evento()?.organizer?.id !== professionalId) return;
+
+        if (response.professionalId !== professionalId ||
+            response.following !== shouldFollow) {
+          this.followError.set('El servidor devolvió un estado de seguimiento inesperado.');
+          this.followLoading.set(false);
+          return;
+        }
+
         this.following.set(response.following);
         this.followLoading.set(false);
         this.showUnfollowDialog.set(false);
       },
       error: () => {
+        if (this.evento()?.organizer?.id !== professionalId) return;
+
         this.followError.set('No pudimos actualizar el seguimiento. Inténtalo de nuevo.');
         this.followLoading.set(false);
-      },
+      }
     });
   }
 
@@ -619,6 +637,7 @@ export class DetalleEvento implements OnDestroy{
       next: event => {
         if (loadVersion !== this.eventLoadVersion) return;
         this.evento.set(event);
+        this.loadItinerary(event.id);
         if (event.occurrences && event.occurrences.length > 0) {
           const firstBookable = event.occurrences.find(occ => this.isOccurrenceBookable(occ));
           const requestedId = Number(this.route.snapshot.queryParamMap.get('occurrenceId'));
@@ -654,15 +673,39 @@ export class DetalleEvento implements OnDestroy{
     });
   }
 
+  private loadItinerary(eventId: number): void {
+    this.itinerario.set([]);
+
+    this.eventManagementService.getItinerary(eventId).subscribe({
+      next: items => {
+        if (this.evento()?.id !== eventId) return;
+
+        const ordenados = [...(items ?? [])].sort((a, b) =>
+          (a.sortOrder - b.sortOrder) ||
+          a.startTime.localeCompare(b.startTime)
+        );
+
+        this.itinerario.set(ordenados);
+      },
+      error: () => {
+        if (this.evento()?.id === eventId) {
+          this.itinerario.set([]);
+        }
+      }
+    });
+  }
+
   private resetEventState(): void {
     this.eventLoadVersion++;
     this.reiniciarCalificaciones();
     this.loading.set(true);
     this.error.set(null);
     this.evento.set(null);
+    this.itinerario.set([]);
     this.selectedOccurrence.set(null);
     this.locationMapOpen.set(false);
     this.following.set(false);
+    this.followLoading.set(false);
     this.followError.set(null);
     this.showUnfollowDialog.set(false);
     this.eventosSimilares.set([]);
@@ -690,12 +733,24 @@ export class DetalleEvento implements OnDestroy{
   }
 
   private loadFollowStatus(professionalId: number | undefined): void {
+    this.following.set(false);
+    this.followError.set(null);
+
     if (!professionalId || !this.authService.isLoggedIn) return;
 
-    this.followService.getStatus(professionalId).subscribe({
-      next: response => this.following.set(response.following),
-      error: () => this.following.set(false),
-    });
+    this.followService.getStatus(professionalId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: response => {
+          if (this.evento()?.organizer?.id !== professionalId) return;
+
+          this.following.set(response.following);
+        },
+        error: () => {
+          if (this.evento()?.organizer?.id !== professionalId) return;
+          this.following.set(false);
+        }
+      });
   }
 
   formatRecurringSchedule(): string {

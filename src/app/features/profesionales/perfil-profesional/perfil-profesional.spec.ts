@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
-import { of } from 'rxjs';
+import { of, throwError } from 'rxjs';
 
 import { PerfilProfesional } from './perfil-profesional';
 import { SpecialistProfileService } from '../../../services/profesionales.service';
@@ -10,7 +10,15 @@ describe('PerfilProfesional', () => {
   let component: PerfilProfesional;
   let fixture: ComponentFixture<PerfilProfesional>;
 
+  const review = (id: number) => ({ id, authorName: `Persona ${id}`, comment: `Comentario ${id}`, createdAt: '2026-12-01T15:00:00Z' });
+  const getProfessionalReviews = vi.fn();
+  const createProfessionalReview = vi.fn();
+
   beforeEach(async () => {
+    getProfessionalReviews.mockReset().mockImplementation((_slug: string, page: number) => of(page === 0
+      ? { total: 2, reviews: [review(1)], page: 0, size: 10, hasMore: true }
+      : { total: 2, reviews: [review(2)], page: 1, size: 10, hasMore: false }));
+    createProfessionalReview.mockReset();
     await TestBed.configureTestingModule({
       imports: [PerfilProfesional],
       providers: [
@@ -47,6 +55,8 @@ describe('PerfilProfesional', () => {
               showOneToOneSessions: true,
               showGallery: true,
             })),
+            getProfessionalReviews,
+            createProfessionalReview,
           },
         },
         {
@@ -71,5 +81,26 @@ describe('PerfilProfesional', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('carga los comentarios del perfil y agrega la página siguiente', () => {
+    expect(getProfessionalReviews).toHaveBeenCalledWith('ana-yoga', 0, 10);
+    expect(component.comentarios().map(item => item.id)).toEqual([1]);
+    expect(component.hayMasComentarios()).toBe(true);
+
+    component.cargarComentarios('ana-yoga', true);
+
+    expect(getProfessionalReviews).toHaveBeenLastCalledWith('ana-yoga', 1, 10);
+    expect(component.comentarios().map(item => item.id)).toEqual([1, 2]);
+    expect(component.hayMasComentarios()).toBe(false);
+  });
+
+  it('muestra un aviso y conserva el perfil cuando fallan los comentarios', () => {
+    getProfessionalReviews.mockReturnValue(throwError(() => new Error('sin servicio')));
+    component.cargarComentarios('ana-yoga');
+
+    expect(component.errorComentarios()).toContain('No se pudieron cargar los comentarios');
+    expect(component.cargandoComentarios()).toBe(false);
+    expect(component.perfil()?.nombre).toBe('Ana Yoga');
   });
 });

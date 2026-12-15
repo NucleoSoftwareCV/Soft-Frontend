@@ -4,7 +4,11 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 
-import { SpecialistProfileService, SpecialistProfileResponse} from '../../../services/profesionales.service';
+import {
+  ProfessionalReviewResponse,
+  SpecialistProfileService,
+  SpecialistProfileResponse,
+} from '../../../services/profesionales.service';
 
 import { TarjetaDirectorio } from '../../../shared/models/tarjeta-directorio.model';
 import { toTarjetaDirectorio } from '../../../shared/utils/tarjeta-directorio.util';
@@ -140,6 +144,23 @@ export class PerfilProfesional implements OnInit {
   readonly shareUrl = signal('');
   readonly copied = signal(false);
 
+  // Comentarios del perfil profesional.
+  readonly comentarios = signal<ProfessionalReviewResponse[]>([]);
+  readonly totalComentarios = signal(0);
+  readonly paginaComentarios = signal(0);
+  readonly hayMasComentarios = signal(false);
+  readonly cargandoComentarios = signal(false);
+  readonly publicandoComentario = signal(false);
+  readonly comentarioTexto = signal('');
+  readonly errorComentarios = signal<string | null>(null);
+  readonly mensajeComentario = signal<string | null>(null);
+
+  readonly estaAutenticado = computed(() =>
+    this.authService.isLoggedIn
+  );
+
+  readonly urlRetorno = computed(() => this.router.url);
+
   openShareDialog(): void {
     const slug = this.route.snapshot.paramMap.get('slug');
     this.shareUrl.set(`${window.location.origin}/profesionales/${slug}`);
@@ -198,6 +219,7 @@ export class PerfilProfesional implements OnInit {
     }
 
     this.cargarPerfil(slug);
+    this.cargarComentarios(slug);
 
   }
 
@@ -238,6 +260,96 @@ export class PerfilProfesional implements OnInit {
           ]);
         }
       });
+  }
+
+  // Carga los comentarios de un perfil.
+  cargarComentarios(slug: string, cargarMas = false): void {
+    if (this.cargandoComentarios()) return;
+
+    this.cargandoComentarios.set(true);
+    this.errorComentarios.set(null);
+    this.mensajeComentario.set(null);
+
+    const pagina = cargarMas
+      ? this.paginaComentarios() + 1
+      : 0;
+
+    this.specialistProfileService
+      .getProfessionalReviews(slug, pagina, 10)
+      .subscribe({
+        next: response => {
+          this.comentarios.update(actuales =>
+            cargarMas
+              ? [...actuales, ...response.reviews]
+              : response.reviews
+          );
+
+          this.totalComentarios.set(response.total);
+          this.paginaComentarios.set(response.page);
+          this.hayMasComentarios.set(response.hasMore);
+          this.cargandoComentarios.set(false);
+        },
+
+        error: (error) => {
+          console.error('Error al cargar comentarios:', error);
+          this.errorComentarios.set(
+            'No se pudieron cargar los comentarios. Inténtalo nuevamente.'
+          );
+          this.cargandoComentarios.set(false);
+        }
+      });
+  }
+
+  // Publica un comentario textual.
+  publicarComentario(): void {
+    const slug = this.route.snapshot.paramMap.get('slug');
+    const comment = this.comentarioTexto().trim();
+
+    if (!slug || !comment || this.publicandoComentario()) {
+      return;
+    }
+
+    if (!this.authService.isLoggedIn) {
+      void this.router.navigate(['/auth/login'], {
+        queryParams: { returnUrl: this.router.url }
+      });
+      return;
+    }
+
+    this.publicandoComentario.set(true);
+    this.errorComentarios.set(null);
+    this.mensajeComentario.set(null);
+
+    this.specialistProfileService
+      .createProfessionalReview(slug, comment)
+      .subscribe({
+        next: () => {
+          this.comentarioTexto.set('');
+          this.publicandoComentario.set(false);
+          this.mensajeComentario.set(
+            'Tu comentario se publicó correctamente.'
+          );
+
+          // Actualiza la lista para mostrar el comentario recién publicado.
+          this.cargarComentarios(slug);
+        },
+
+        error: (error) => {
+          console.error('Error al publicar el comentario:', error);
+
+          this.publicandoComentario.set(false);
+          this.errorComentarios.set(
+            error?.error?.message ??
+            'No se pudo publicar el comentario. Verifica que hayas iniciado sesión e inténtalo nuevamente.'
+          );
+        }
+      });
+  }
+
+  actualizarTextoComentario(texto: string): void {
+    this.comentarioTexto.set(texto);
+    this.errorComentarios.set(null);
+    this.mensajeComentario.set(null);
   }
 
   handlePublicPhotoError(): void {
