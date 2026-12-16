@@ -326,12 +326,13 @@ export class PerfilProfesional implements OnInit {
         next: () => {
           this.comentarioTexto.set('');
           this.publicandoComentario.set(false);
-          this.mensajeComentario.set(
-            'Tu comentario se publicó correctamente.'
-          );
 
           // Actualiza la lista para mostrar el comentario recién publicado.
           this.cargarComentarios(slug);
+          // Después de recargar: la carga limpia los avisos anteriores.
+          this.mensajeComentario.set(
+            'Tu comentario se publicó correctamente.'
+          );
         },
 
         error: (error) => {

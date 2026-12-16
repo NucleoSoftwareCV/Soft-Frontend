@@ -3,6 +3,7 @@ import { ActivatedRoute, convertToParamMap, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
 import { PerfilProfesional } from './perfil-profesional';
+import { AuthService } from '../../../core/services/auth.service';
 import { SpecialistProfileService } from '../../../services/profesionales.service';
 import { OneToOneServicesService } from '../../../services/one-to-one-services.service';
 
@@ -93,6 +94,29 @@ describe('PerfilProfesional', () => {
     expect(getProfessionalReviews).toHaveBeenLastCalledWith('ana-yoga', 1, 10);
     expect(component.comentarios().map(item => item.id)).toEqual([1, 2]);
     expect(component.hayMasComentarios()).toBe(false);
+  });
+
+  it('confirma la publicación y recarga la lista', () => {
+    vi.spyOn(TestBed.inject(AuthService), 'isLoggedIn', 'get').mockReturnValue(true);
+    createProfessionalReview.mockReturnValue(of(review(3)));
+    component.actualizarTextoComentario('  Muy buena sesión ');
+    component.publicarComentario();
+
+    expect(createProfessionalReview).toHaveBeenCalledWith('ana-yoga', 'Muy buena sesión');
+    expect(getProfessionalReviews).toHaveBeenCalledTimes(2);
+    expect(component.comentarioTexto()).toBe('');
+    expect(component.mensajeComentario()).toContain('se publicó correctamente');
+  });
+
+  it('muestra el motivo del backend y conserva el texto si no se puede publicar', () => {
+    vi.spyOn(TestBed.inject(AuthService), 'isLoggedIn', 'get').mockReturnValue(true);
+    createProfessionalReview.mockReturnValue(
+      throwError(() => ({ error: { message: 'Ya publicaste un comentario en este perfil.' } })));
+    component.actualizarTextoComentario('Otro');
+    component.publicarComentario();
+
+    expect(component.errorComentarios()).toBe('Ya publicaste un comentario en este perfil.');
+    expect(component.comentarioTexto()).toBe('Otro');
   });
 
   it('muestra un aviso y conserva el perfil cuando fallan los comentarios', () => {
