@@ -249,6 +249,168 @@
       }
     </div>
 
+    <!-- Comentarios textuales del perfil profesional -->
+    <section class="profile-section profile-section--full reviews-section">
+
+      <!-- Encabezado -->
+      <div class="reviews-heading">
+        <div class="reviews-heading__text">
+          <h3 class="topics_title">Comentarios</h3>
+          <p class="reviews-subtitle">
+            Opiniones de personas que ya tuvieron una cita o un evento con {{ p.nombre }}.
+          </p>
+        </div>
+
+        <span class="reviews-count">
+          {{ totalComentarios() }}
+          {{ totalComentarios() === 1 ? 'comentario' : 'comentarios' }}
+        </span>
+      </div>
+
+      <!-- Formulario para publicar -->
+      @if (estaAutenticado() && !isOwnProfile()) {
+        <form
+          class="review-form"
+          (submit)="$event.preventDefault(); publicarComentario()"
+        >
+          <label for="review-comment" class="review-form__label">
+            Comparte tu experiencia
+          </label>
+
+          <textarea
+            id="review-comment"
+            class="review-form__textarea"
+            name="comment"
+            rows="4"
+            maxlength="1500"
+            placeholder="Escribe un comentario sobre tu experiencia con este profesional..."
+            [value]="comentarioTexto()"
+            (input)="actualizarTextoComentario($any($event.target).value)"
+            [disabled]="publicandoComentario()"
+            required
+          ></textarea>
+
+          <div class="review-form__footer">
+            <span class="review-form__counter">
+              {{ comentarioTexto().length }} / 1500
+            </span>
+
+            <button
+              type="submit"
+              class="review-form__submit"
+              [disabled]="!comentarioTexto().trim() || publicandoComentario()"
+            >
+              {{ publicandoComentario() ? 'Publicando...' : 'Publicar comentario' }}
+            </button>
+          </div>
+        </form>
+      } @else if (!estaAutenticado()) {
+        <div class="review-login-prompt">
+          <p>Inicia sesión para compartir tu experiencia con este profesional.</p>
+          <a
+            routerLink="/auth/login"
+            [queryParams]="{ returnUrl: urlRetorno() }"
+            class="review-login-link"
+          >
+            Iniciar sesión
+          </a>
+        </div>
+      } @else {
+        <p class="review-own-profile-note">
+          Estás viendo tu propio perfil profesional.
+        </p>
+      }
+
+      <!-- Mensajes de estado -->
+      @if (mensajeComentario()) {
+        <p class="review-message review-message--success" role="status">
+          {{ mensajeComentario() }}
+        </p>
+      }
+
+      @if (errorComentarios()) {
+        <div class="review-message review-message--error" role="alert">
+          <span>{{ errorComentarios() }}</span>
+          <button
+            type="button"
+            class="review-retry"
+            (click)="cargarComentarios(p.slug)"
+          >
+            Reintentar
+          </button>
+        </div>
+      }
+
+      <!-- Carga inicial -->
+      @if (cargandoComentarios() && comentarios().length === 0) {
+        <p class="reviews-empty">Cargando comentarios...</p>
+      }
+
+      <!-- Lista de comentarios -->
+      @if (comentarios().length > 0) {
+        <div class="reviews-list">
+
+          @for (comentario of comentarios(); track comentario.id) {
+            <article class="review-card">
+
+    <!-- Avatar con la inicial del nombre del usuario -->
+    <div class="review-card__avatar" aria-hidden="true">
+      {{ (comentario.authorName || comentario.username || 'U').trim().charAt(0).toUpperCase() }}
+    </div>
+
+    <!-- Nombre, fecha y texto -->
+    <div class="review-card__content">
+      <div class="review-card__header">
+        <h4 class="review-card__author">
+          {{ comentario.authorName || comentario.username || 'Usuario' }}
+        </h4>
+
+        <time
+          class="review-card__date"
+          [attr.datetime]="comentario.createdAt"
+        >
+          {{ comentario.createdAt | date:'d MMM y, HH:mm' }}
+        </time>
+      </div>
+
+      <p class="review-card__comment">
+        {{ comentario.comment }}
+      </p>
+
+              </div>
+            </article>
+          }
+
+        </div>
+      }
+
+      <!-- Sin comentarios -->
+      @if (
+        comentarios().length === 0 &&
+        !cargandoComentarios() &&
+        !errorComentarios()
+      ) {
+        <div class="reviews-empty">
+          <p>Aún no hay comentarios para este profesional.</p>
+          <span>Sé la primera persona en compartir tu experiencia.</span>
+        </div>
+      }
+
+      <!-- Paginación -->
+      @if (hayMasComentarios()) {
+        <div class="reviews-load-more">
+          <button
+            type="button"
+            [disabled]="cargandoComentarios()"
+            (click)="cargarComentarios(p.slug, true)"
+          >
+            {{ cargandoComentarios() ? 'Cargando...' : 'Ver más comentarios' }}
+          </button>
+        </div>
+      }
+
+    </section>
+
     <div class="profile-activity" [class.profile-activity--with-calendar]="mostrarEventos()">
       <div class="profile-activity__services">
         @if (mostrarEventos()) {
@@ -534,4 +696,3 @@
     Cargando perfil...
   </div>
 }
-

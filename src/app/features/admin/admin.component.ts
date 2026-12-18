@@ -12,6 +12,7 @@ import {
   LucideLayoutDashboard,
   LucideLogOut,
   LucideMapPin,
+  LucideMenu,
   LucidePanelLeftClose,
   LucidePanelLeftOpen,
   LucidePencil,
@@ -72,6 +73,7 @@ import {
     LucideLayoutDashboard,
     LucideLogOut,
     LucideMapPin,
+    LucideMenu,
     LucidePanelLeftClose,
     LucidePanelLeftOpen,
     LucidePencil,
@@ -254,6 +256,9 @@ export class AdminComponent {
   rejectionReason = '';
 
   sidebarCollapsed =
+    signal(false);
+
+  mobileNavOpen =
     signal(false);
 
   logoutConfirm =
@@ -603,6 +608,8 @@ export class AdminComponent {
     }
 
     this.section.set(section);
+
+    this.mobileNavOpen.set(false);
 
     this.selected.set(null);
 
@@ -1828,24 +1835,80 @@ select(item: ProfessionalApplicationResponse): void {
 
           this.cityDeleteConfirm.set(null);
 
+          this.toastService.success(
+            `La ciudad ${city.name} se eliminó correctamente.`
+          );
+
           this.loadCities();
 
         },
 
         error: err => {
 
+          const backendMessage = String(
+            err?.error?.message ?? err?.error?.detail ?? ''
+          ).toLowerCase();
+
+          const hasRelatedData = err?.status === 409
+            || backendMessage.includes('datos relacionados')
+            || backendMessage.includes('incompatibles o duplicados')
+            || backendMessage.includes('siendo utilizada')
+            || backendMessage.includes('constraint');
+
+          if (hasRelatedData) {
+
+            this.deactivateRelatedCity(city);
+            return;
+
+          }
+
           this.deciding.set(false);
 
           this.cityDeleteConfirm.set(null);
 
           this.error.set(
-            err?.error?.message ??
-            'No se pudo eliminar la ciudad. Puede estar siendo utilizada por una ubicación.'
+            err?.error?.message ?? err?.error?.detail ??
+            'No se pudo eliminar la ciudad. Recarga la página e inténtalo nuevamente.'
           );
 
         },
 
       });
+
+  }
+
+
+  private deactivateRelatedCity(city: CityResponse): void {
+
+    const payload: Partial<CityResponse> = {
+      name: city.name,
+      province: city.province,
+      countryCode: city.countryCode,
+      active: false,
+    };
+
+    this.cityService.updateCity(city.id, payload).subscribe({
+
+      next: () => {
+        this.deciding.set(false);
+        this.cityDeleteConfirm.set(null);
+        this.toastService.success(
+          `${city.name} tiene datos relacionados: no se borró el historial y la ciudad fue retirada del catálogo activo.`
+        );
+        this.loadCities();
+      },
+
+      error: fallbackError => {
+        this.deciding.set(false);
+        this.cityDeleteConfirm.set(null);
+        this.error.set(
+          fallbackError?.error?.message ??
+          fallbackError?.error?.detail ??
+          'No se pudo eliminar ni retirar la ciudad del catálogo. Recarga la página e inténtalo nuevamente.'
+        );
+      },
+
+    });
 
   }
 

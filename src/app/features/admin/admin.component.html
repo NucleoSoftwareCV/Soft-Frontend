@@ -1,11 +1,27 @@
 
 <div class="erp" [class.erp--collapsed]="sidebarCollapsed()">
 
+  <header class="erp__mobile-bar">
+    @if (!mobileNavOpen()) {
+      <button class="erp__hamburger" type="button" aria-label="Abrir menú" (click)="mobileNavOpen.set(true)">
+        <svg lucideMenu aria-hidden="true"></svg>
+      </button>
+    }
+    <span class="erp__mobile-brand">
+      <svg lucideShieldCheck aria-hidden="true"></svg>
+      <strong>oona.</strong><small>ERP</small>
+    </span>
+  </header>
+
+  @if (mobileNavOpen()) {
+    <button class="erp__mobile-backdrop" type="button" aria-label="Cerrar menú" (click)="mobileNavOpen.set(false)"></button>
+  }
+
   <!-- ========================================================= -->
   <!-- SIDEBAR -->
   <!-- ========================================================= -->
 
-  <aside class="erp__sidebar">
+  <aside class="erp__sidebar" [class.erp__sidebar--mobile-open]="mobileNavOpen()">
 
     <div class="erp__sidebar-header">
       <div class="erp__brand">
@@ -29,6 +45,18 @@
           <svg lucidePanelLeftClose aria-hidden="true"></svg>
         }
       </button>
+
+      <button class="erp__mobile-close" type="button" aria-label="Cerrar menú" (click)="mobileNavOpen.set(false)">
+        <svg lucideX aria-hidden="true"></svg>
+      </button>
+    </div>
+
+    <div class="erp__mobile-user">
+      <span class="erp__mobile-avatar">{{ getInitials() }}</span>
+      <div>
+        <strong>{{ currentUser()?.username || 'Administrador' }}</strong>
+        <small>ADMINISTRADOR</small>
+      </div>
     </div>
 
     <nav aria-label="Administración">
@@ -445,7 +473,7 @@
 
     @else if (section() === 'applications') {
 
-      <section class="erp__content">
+      <section class="erp__content erp__content--applications">
 
         <div class="erp__heading">
 
@@ -458,6 +486,20 @@
 
         </div>
 
+
+        <div class="mobile-filter mobile-filter--applications">
+          <label for="application-status-filter">Filtrar por estado</label>
+          <select
+            id="application-status-filter"
+            [ngModel]="status() ?? ''"
+            (ngModelChange)="filter($event === '' ? null : $any($event))"
+          >
+            <option value="">Todas</option>
+            <option value="PENDIENTE">Pendientes</option>
+            <option value="APROBADO">Aprobadas</option>
+            <option value="RECHAZADO">Rechazadas</option>
+          </select>
+        </div>
 
         <div class="toolbar">
 
@@ -548,7 +590,7 @@
         </p>
 
 
-        <div class="table-shell">
+        <div class="table-shell table-shell--applications">
 
           <table>
 
@@ -588,12 +630,12 @@
 
                   <tr>
 
-                    <td>
+                    <td data-label="Solicitante">
                       <strong>{{ item.fullName }}</strong>
                       <small>{{ item.email }}</small>
                     </td>
 
-                    <td>
+                    <td data-label="Tipo">
                       {{
                         item.professionalType
                           ? professionalTypeLabel(item.professionalType)
@@ -601,15 +643,15 @@
                       }}
                     </td>
 
-                    <td>
+                    <td data-label="Ciudad">
                       {{ item.cityName || '-' }}
                     </td>
 
-                    <td>
+                    <td data-label="Enviada">
                       {{ item.createdAt | date:'dd/MM/yyyy' }}
                     </td>
 
-                    <td>
+                    <td data-label="Estado" class="card-priority">
                   <span
                     class="status"
                     [attr.data-status]="item.status"
@@ -618,7 +660,7 @@
                   </span>
                     </td>
 
-                    <td>
+                    <td data-label="Acciones">
                       <button
                         class="table-action"
                         (click)="select(item)"
@@ -653,11 +695,11 @@
 
         <footer class="pagination">
 
-      <span>
+      <span class="pagination__page">
         Página {{ page() + 1 }} de {{ totalPages() || 1 }}
       </span>
 
-          <div>
+          <div class="pagination__buttons">
 
             <button
               [disabled]="page() === 0"
@@ -753,7 +795,7 @@
           de {{ cities().length }} ciudades
         </p>
 
-        <div class="table-shell">
+        <div class="table-shell table-shell--cities">
 
           <table>
 
@@ -789,21 +831,21 @@
 
                   <tr>
 
-                    <td>
+                    <td data-label="Ciudad">
                       <strong>{{ city.name }}</strong>
                     </td>
 
-                    <td>
+                    <td data-label="Provincia / Región">
                       {{ city.province || '-' }}
                     </td>
 
-                    <td>
+                    <td data-label="Código de país">
                   <span class="code-chip">
                     {{ city.countryCode }}
                   </span>
                     </td>
 
-                    <td>
+                    <td data-label="Estado" class="card-priority">
 
                       <button
                         type="button"
@@ -819,7 +861,7 @@
 
                     </td>
 
-                    <td>
+                    <td data-label="Acciones">
 
                       <div class="row-actions">
 
@@ -929,6 +971,20 @@
         <!-- ===================================================== -->
         <!-- TABS -->
         <!-- ===================================================== -->
+
+        <div class="mobile-filter mobile-filter--catalogs">
+          <label for="catalog-type-filter">Mostrar catálogo</label>
+          <select
+            id="catalog-type-filter"
+            [ngModel]="catalogTab()"
+            (ngModelChange)="selectCatalogTab($any($event))"
+          >
+            <option value="categories">Categorías</option>
+            <option value="experienceTypes">Tipos de experiencia</option>
+            <option value="workTopics">Temas de sesión</option>
+            <option value="techniques">Técnicas de sesión</option>
+          </select>
+        </div>
 
         <div
           class="catalog-tabs"
@@ -1990,10 +2046,10 @@
       </h2>
 
       <p>
-        ¿Estás seguro de que deseas eliminar
-        <strong>{{ city.name }}</strong>?
-        Esta acción no se puede deshacer y fallará si
-        la ciudad está asociada a ubicaciones.
+        ¿Deseas eliminar <strong>{{ city.name }}</strong>?
+          Si no tiene datos relacionados se eliminará definitivamente.
+          Si ya se utiliza en ubicaciones o eventos, se retirará del catálogo activo
+          y se conservará únicamente para no dañar el historial.
       </p>
 
       <footer>
@@ -2010,7 +2066,7 @@
           [disabled]="deciding()"
           (click)="deleteCity()"
         >
-          Eliminar
+          {{ deciding() ? 'Procesando...' : 'Eliminar' }}
         </button>
 
       </footer>

@@ -43,7 +43,9 @@
                 {{ day.dayNumber }}
               </span>
               <span class="calendar-day__thumb">
-                <img [src]="assetUrl(day.occurrence.coverImageUrl)" [alt]="day.occurrence.eventTitle">
+                @if (assetUrl(day.occurrence.coverImageUrl); as cover) {
+                  <img [src]="cover" [alt]="day.occurrence.eventTitle">
+                }
               </span>
             </a>
           } @else {
