@@ -1117,7 +1117,13 @@
                       </div>
                     }
                   </div>
+                  @if (isMeetingLinkPending(booking)) {
+                    <p class="booking-meeting-pending">El enlace estará disponible pronto</p>
+                  }
                   <div class="booking-actions" (click)="$event.stopPropagation()">
+                    @if (booking.meetingUrl) {
+                      <a class="booking-action booking-action--primary" [href]="booking.meetingUrl" target="_blank" rel="noopener noreferrer">Unirse a la reunión</a>
+                    }
                     @if (booking.status === 'ACEPTADA') {
                       <button class="booking-action booking-action--primary" type="button" (click)="paymentBooking.set(booking)">Pagar reserva</button>
                       <button class="booking-action" type="button" (click)="cancellingBooking.set(booking)">Cancelar reserva</button>
