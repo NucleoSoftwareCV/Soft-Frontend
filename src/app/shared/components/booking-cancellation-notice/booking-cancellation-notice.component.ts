@@ -1,11 +1,12 @@
 import { DatePipe, isPlatformBrowser } from '@angular/common';
-import { Component, DestroyRef, PLATFORM_ID, computed, effect, inject, signal } from '@angular/core';
+import { Component, DestroyRef, PLATFORM_ID, computed, effect, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { LucideCircleAlert, LucideX } from '@lucide/angular';
 import { Subscription, catchError, of, switchMap, timer } from 'rxjs';
 import { AuthService } from '../../../core/services/auth.service';
 import { CheckoutService, MyBooking } from '../../../services/checkout.service';
+import { NoticeTurnService } from '../../../services/notice-turn.service';
 
 /** Cada cuánto se revisan las reservas mientras el cliente navega. */
 export const CANCELLATION_CHECK_INTERVAL_MS = 60_000;
@@ -27,7 +28,11 @@ export class BookingCancellationNoticeComponent {
   private readonly destroyRef = inject(DestroyRef);
   private polling?: Subscription;
 
-  readonly notices = signal<MyBooking[]>([]);
+  private readonly turn = inject(NoticeTurnService);
+
+  readonly notices = this.turn.cancellations;
+  /** Si el aviso de reembolsos ya está abierto, este espera a que se cierre. */
+  readonly visible = computed(() => this.notices().length > 0 && !this.turn.refundOpen());
 
   constructor() {
     effect(() => {
