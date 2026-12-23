@@ -7,8 +7,31 @@ import { describe, expect, it, vi } from 'vitest';
 import { EventosService } from '../../services/eventos.service';
 import { HomeEventSectionsResponse } from '../../shared/models/evento.model';
 import { HomeComponent } from './home.component';
+import { HeroComponent } from './components/hero/hero.component';
+import { FiltrosService } from '../../services/filtros.service';
 
 describe('Home: secciones de eventos', () => {
+  it('actualiza el título al elegir otra ciudad desde la cabecera', () => {
+    TestBed.configureTestingModule({
+      imports: [HeroComponent],
+      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])],
+    });
+    const fixture = TestBed.createComponent(HeroComponent);
+    const filters = TestBed.inject(FiltrosService);
+    filters.cities.set(['Trujillo', 'Cusco'].map((name, id) => ({
+      id: id + 1, name, province: name, countryCode: 'PE', active: true,
+    })));
+    fixture.detectChanges();
+    const title = fixture.nativeElement.querySelector('h1');
+    expect(title.textContent).toContain('cerca de ti');
+    filters.interestCityId.set(1);
+    fixture.detectChanges();
+    expect(title.textContent).toContain('Trujillo');
+    filters.interestCityId.set(2);
+    fixture.detectChanges();
+    expect(title.textContent).toContain('Cusco');
+  });
+
   it('pinta la sección cuando la respuesta llega después del primer render', async () => {
     vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} });
     Element.prototype.scrollTo ??= () => {}; // jsdom no lo implementa

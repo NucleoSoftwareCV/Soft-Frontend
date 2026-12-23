@@ -86,7 +86,10 @@ export class AppointmentRequestComponent {
     this.scheduleMessage.set(null);
     const options = this.options();
     if (options?.openings && !this.matchingOpenings().length) {
-      this.scheduleMessage.set('El profesional aún no tiene horarios configurados para esta modalidad y sede.'); return;
+      this.scheduleMessage.set(this.modality === 'ONLINE'
+        ? 'El profesional aún no tiene horarios configurados para videollamadas. Elige otro servicio para reservar.'
+        : 'El profesional aún no tiene horarios configurados para esta sede. Elige otra sede o servicio para reservar.');
+      return;
     }
     if (!options || !this.date || (this.modality === 'PRESENCIAL' && this.locationId === null)) return;
     if (this.date < options.minDate || this.date > options.maxDate) { this.error.set('Elige una fecha dentro del intervalo disponible.'); return; }

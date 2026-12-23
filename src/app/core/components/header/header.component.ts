@@ -32,7 +32,6 @@ import { SpecialistProfileResponse } from '../../../services/profesionales.servi
 import { resolveAssetUrl } from '../../../shared/utils/asset-url.util';
 import { CityInterestService } from '../../../services/city-interest.service';
 import { BrowserLocationService } from '../../../services/browser-location.service';
-import { nearestCatalogCity } from '../../../shared/models/nearest-city';
 import { ToastService } from '../../../shared/services/toast.service';
 import { NotificationsService } from '../../../services/notifications.service';
 
@@ -106,16 +105,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   readonly interestCities = this.filtrosService.cities;
   readonly detectingCity = signal(false);
   readonly locationMessage = signal('');
-  private readonly interestCityId = signal<number | null>(null);
-  private readonly detectedCity = computed(() => {
-    const position = this.browserLocation.position();
-    return position ? nearestCatalogCity(this.interestCities(), position) : undefined;
-  });
-  readonly interestCity = computed(() =>
-    this.interestCities().find(city => city.id === this.interestCityId()) ??
-    this.filtrosService.getCityByName(this.filtrosService.filterCity()) ??
-    this.detectedCity()
-  );
+  readonly interestCity = this.filtrosService.interestCity;
   readonly selectedCityName = computed(() => this.interestCity()?.name ?? 'Tu ciudad');
 
   navLinks = [
@@ -354,7 +344,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   selectInterestCity(value: string): void {
-    this.interestCityId.set(value ? Number(value) : null);
+    this.filtrosService.interestCityId.set(value ? Number(value) : null);
     this.locationMessage.set('');
     this.cityInterestError.set(null);
   }
@@ -368,7 +358,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
       this.locationMessage.set('No pudimos detectar tu ubicación. Puedes elegir una ciudad de la lista.');
       return;
     }
-    const city = this.detectedCity();
+    const city = this.filtrosService.detectedCity();
     if (!city) {
       this.locationMessage.set('No encontramos una ciudad cercana en el catálogo. Elige una de la lista.');
       return;

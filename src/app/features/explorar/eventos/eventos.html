@@ -519,17 +519,15 @@
 
     <div class="empty-state">
 
-      <p>
-        No encontramos eventos con esos filtros.
-      </p>
-
-      <button
-        class="btn-outline"
-        type="button"
-        (click)="clearFilters()"
-      >
-        Ver todos los eventos
-      </button>
+      @if (activeFilterCount || searchQuery().trim()) {
+        <p>No encontramos eventos con esos filtros.</p>
+        <button class="btn-outline" type="button" (click)="clearSearchQuery(); clearFilters()">
+          Ver todos los eventos
+        </button>
+      } @else {
+        <p>Por ahora no hay {{ fixedExperienceType() ? 'retiros' : 'eventos' }} con próximas fechas.</p>
+        <a class="btn-outline" routerLink="/sesiones">Explorar sesiones 1:1</a>
+      }
 
     </div>
 

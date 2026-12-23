@@ -29,7 +29,7 @@
             @if (!vm.venues.length) { <p>No hay sedes con disponibilidad configurada para este servicio.</p> }
           }
           @if (scheduleSummary()) { <p class="schedule-hint"><strong>Horarios de atención:</strong> {{ scheduleSummary() }}</p> }
-          <label>Fecha<input type="date" name="date" required [min]="vm.minDate" [max]="vm.maxDate" [ngModel]="date" (ngModelChange)="date = $event; loadSlots()"></label>
+          <label>Fecha<input type="date" name="date" required [disabled]="!!scheduleMessage()" [min]="vm.minDate" [max]="vm.maxDate" [ngModel]="date" (ngModelChange)="date = $event; loadSlots()"></label>
           <p>Todos los horarios se muestran en hora de Perú.</p>
           @if (scheduleMessage()) { <p class="notice" role="status">{{ scheduleMessage() }}</p> }
           @if (loadingSlots()) { <p role="status">Consultando horarios...</p> }

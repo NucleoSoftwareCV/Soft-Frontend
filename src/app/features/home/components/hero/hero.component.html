@@ -61,7 +61,11 @@
         <h1 class="hero__headline">
           Experiencias de<br>
           bienestar<br>
-          en <em>{{ city() }}</em>
+          @if (city(); as selectedCity) {
+            en <em>{{ selectedCity.name }}</em>
+          } @else {
+            <em>cerca de ti</em>
+          }
         </h1>
 
         <p class="hero__sub">
