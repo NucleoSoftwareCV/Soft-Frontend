@@ -73,6 +73,10 @@ export interface MyBooking {
   /** RECHAZADA: la rechazó el profesional. CLIENTE: la canceló el cliente. EXPIRADA: venció su plazo. EVENTO_CANCELADO: se canceló el evento o su fecha. */
   cancellationCause?: 'RECHAZADA' | 'EXPIRADA' | 'CLIENTE' | 'EVENTO_CANCELADO' | null;
   cancellationReason?: string | null;
+  /** Enlace de la reunión: solo llega en reservas confirmadas de eventos online. */
+  meetingUrl?: string | null;
+  /** El pago se devolvió por completo, aunque la reserva siga confirmada. */
+  refunded?: boolean;
 }
 
 @Injectable({ providedIn: 'root' })

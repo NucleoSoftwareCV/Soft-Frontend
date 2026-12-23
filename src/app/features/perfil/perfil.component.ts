@@ -296,6 +296,11 @@ readonly professionalApplicationDismissed = signal(false);
     return booking.status === 'PENDIENTE' || booking.status === 'ACEPTADA';
   }
 
+  /** Reserva online confirmada cuyo enlace aún no se publicó; una reembolsada no lo recibirá. */
+  isMeetingLinkPending(booking: MyBooking): boolean {
+    return booking.status === 'CONFIRMADA' && booking.modality === 'ONLINE' && !booking.refunded && !booking.meetingUrl;
+  }
+
   activeBookingsCount(): number {
     return this.activeEventBookings().length;
   }
