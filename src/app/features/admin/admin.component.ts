@@ -326,7 +326,7 @@ export class AdminComponent {
     id: null as number | null,
     name: '',
     province: '',
-    countryCode: 'ES',
+    countryCode: 'PE',
     active: true,
   };
 
@@ -1668,7 +1668,7 @@ select(item: ProfessionalApplicationResponse): void {
 
       province: '',
 
-      countryCode: 'ES',
+      countryCode: 'PE',
 
       active: true,
 

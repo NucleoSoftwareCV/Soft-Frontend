@@ -2281,6 +2281,12 @@
   opacity: 0.85;
 }
 /* Acciones de Mis reservas */
+.booking-meeting-pending {
+  margin: 12px 0 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
 .booking-deadline {
   color: #a34a12;
   font-weight: 600;

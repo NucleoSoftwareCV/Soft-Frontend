@@ -11,6 +11,7 @@ import {
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../../core/services/auth.service';
+import { NoticeTurnService } from '../../../services/notice-turn.service';
 import { NotificationsService } from '../../../services/notifications.service';
 import { AppNotification } from '../../models/notification.model';
 
@@ -19,7 +20,7 @@ import { AppNotification } from '../../models/notification.model';
   standalone: true,
   imports: [RouterLink],
   template: `
-    <dialog #dialog aria-labelledby="refund-notice-title">
+    <dialog #dialog aria-labelledby="refund-notice-title" (close)="onClosed()">
       <h2 id="refund-notice-title">Novedades de tus reembolsos</h2>
       <ul>
         @for (item of items(); track item.id) {
@@ -86,6 +87,7 @@ import { AppNotification } from '../../models/notification.model';
 export class RefundDecisionNoticeComponent {
   private readonly auth = inject(AuthService);
   private readonly notifications = inject(NotificationsService);
+  private readonly turn = inject(NoticeTurnService);
   private readonly customerId = computed(() => {
     const user = this.auth.currentUser();
     return user?.roles?.includes('USER') ? user.id : null;
@@ -101,17 +103,30 @@ export class RefundDecisionNoticeComponent {
       if (!this.browser || !dialog) return;
       if (dialog.open) dialog.close();
       this.items.set([]);
+      this.turn.refundOpen.set(false);
       if (customerId === null) return;
 
       const request = this.notifications.unreadRefundDecisions().subscribe({
-        next: ({ content }) => {
-          this.items.set(content);
-          if (content.length && !dialog.open) dialog.showModal();
-        },
+        next: ({ content }) => this.items.set(content),
         error: () => this.items.set([]),
       });
       onCleanup(() => request.unsubscribe());
     });
+
+    // Se abre cuando no queda ningún aviso de reservas canceladas por leer.
+    effect(() => {
+      const dialog = this.dialog()?.nativeElement;
+      if (!this.items().length || this.turn.cancellations().length || !dialog || dialog.open) return;
+      dialog.showModal();
+      this.turn.refundOpen.set(true);
+    });
+  }
+
+  onClosed(): void {
+    // El evento close llega con retraso: se ignora si el aviso ya se volvió a abrir.
+    if (this.dialog()?.nativeElement.open) return;
+    this.items.set([]);
+    this.turn.refundOpen.set(false);
   }
 
   open(item: AppNotification): void {
