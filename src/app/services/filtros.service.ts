@@ -1,5 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
-import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
+import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
+import { BrowserLocationService } from './browser-location.service';
+import { nearestCatalogCity } from '../shared/models/nearest-city';
 
 import {
   CategoryCatalogItem,
@@ -49,6 +51,17 @@ export class FiltrosService {
   readonly categories = signal<CategoryCatalogItem[]>([]);
   readonly experienceTypes = signal<ExperienceTypeCatalogItem[]>([]);
   readonly cities = signal<CityResponse[]>([]);
+  private readonly browserLocation = inject(BrowserLocationService);
+  readonly interestCityId = signal<number | null>(null);
+  readonly detectedCity = computed(() => {
+    const position = this.browserLocation.position();
+    return position ? nearestCatalogCity(this.cities(), position) : undefined;
+  });
+  readonly interestCity = computed(() =>
+    this.cities().find(city => city.id === this.interestCityId()) ??
+    this.getCityByName(this.filterCity()) ??
+    this.detectedCity()
+  );
 
   whenOptions = ['Hoy', 'Mañana', 'Este finde', 'Esta semana', 'Próxima semana'];
   timeOptions = [

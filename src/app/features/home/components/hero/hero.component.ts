@@ -32,7 +32,7 @@ export class HeroComponent {
 
   searchQuery     = signal('');
   isSearchFocused = signal(false);
-  city            = signal('Arequipa');
+  readonly city = this.filtrosService.interestCity;
   searchResults   = signal<SearchResults | null>(null);
   searching       = signal(false);
 
