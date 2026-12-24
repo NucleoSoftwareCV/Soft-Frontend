@@ -82,9 +82,12 @@ describe('MyBookingsStore', () => {
     expect(bookingIndicator([booking('C', 'CONFIRMADA'), booking('A', 'ACEPTADA')])?.status).toBe('ACEPTADA');
     expect(bookingIndicator([booking('C', 'CONFIRMADA', { quantity: 3 })])?.text).toBe('Ya tienes una reserva confirmada (3 plazas)');
     expect(bookingIndicator([])).toBeNull();
+    expect(bookingIndicator([booking('R', 'CONFIRMADA', { refunded: true })])).toBeNull();
   });
 
   it('labels each status for the customer', () => {
+    expect(bookingStatusLabel({ status: 'CONFIRMADA', refunded: false })).toBe('Confirmada y pagada');
+    expect(bookingStatusLabel({ status: 'CONFIRMADA', refunded: true })).toBe('Reembolso aprobado');
     expect(bookingStatusLabel({ status: 'ACEPTADA' })).toBe('Aceptada, pendiente de pago');
     expect(bookingStatusLabel({ status: 'CANCELADA', cancellationCause: 'RECHAZADA' })).toBe('Rechazada');
     expect(bookingStatusLabel({ status: 'CANCELADA', cancellationCause: 'CLIENTE' })).toBe('Cancelada');

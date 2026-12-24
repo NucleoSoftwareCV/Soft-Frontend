@@ -1762,6 +1762,7 @@
 .saved-card__recurrence-badge[data-status="CONFIRMADA"] { color: #1f7a45; }
 .saved-card__recurrence-badge[data-status="PENDIENTE"] { color: #8a6d1f; }
 .saved-card__recurrence-badge[data-status="CANCELADA"] { color: #a93d3d; }
+.saved-card__recurrence-badge[data-status="REEMBOLSADA"] { color: #4e6462; }
 
 .badge-sync-icon {
   margin-right: 4px;

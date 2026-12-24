@@ -85,4 +85,12 @@ describe('PerfilComponent enlace de la reunión', () => {
     expect(joinLink(card)).toBeUndefined();
     expect(card.textContent).not.toContain(PENDING);
   });
+
+  it('muestra una reserva reembolsada como tal y no como pagada', () => {
+    const card = render({ refunded: true });
+
+    expect(card.textContent).toContain('Reembolso aprobado');
+    expect(card.textContent).not.toContain('Confirmada y pagada');
+    expect(card.querySelector('[data-status]')?.getAttribute('data-status')).toBe('REEMBOLSADA');
+  });
 });
