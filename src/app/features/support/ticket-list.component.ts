@@ -122,7 +122,13 @@ import {
           } @empty {
             <tr role="row">
               <td role="cell" colspan="6">
-                {{ loading() ? 'Cargando solicitudes…' : 'No hay solicitudes para mostrar.' }}
+                {{
+                  loading()
+                    ? 'Cargando solicitudes…'
+                    : error()
+                      ? 'No se pudieron cargar las solicitudes.'
+                      : 'No hay solicitudes para mostrar.'
+                }}
               </td>
             </tr>
           }
