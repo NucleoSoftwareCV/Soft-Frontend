@@ -115,6 +115,15 @@
 
             @if (loadingCategories()) {
             <div class="match-form__loading-cats">Cargando temáticas...</div>
+            } @else if (categoriesError()) {
+            <div class="match-form__error" role="alert">
+              No pudimos cargar las temáticas, necesarias para enviar el formulario.
+            </div>
+            <button type="button" (click)="loadCategories()" class="match-chip">Reintentar</button>
+            } @else if (categories().length === 0) {
+            <div class="match-form__loading-cats">
+              Ahora mismo no hay temáticas disponibles. Vuelve a intentarlo más tarde.
+            </div>
             } @else {
             <div class="match-categories-grid">
               @for (cat of categories(); track cat.id) {

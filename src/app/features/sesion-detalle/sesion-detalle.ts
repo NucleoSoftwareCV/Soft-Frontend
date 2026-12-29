@@ -1,3 +1,4 @@
+import { formatDisplayPrice } from '../../shared/utils/moneda.util';
 import { specialtyLabel } from '../../shared/utils/specialty-label.util';
 import { Component, OnInit, inject, signal,  } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -116,11 +117,7 @@ export class SesionDetalleComponent implements OnInit {
       return 'Gratis';
     }
 
-    return new Intl.NumberFormat('es-PE', {
-      style: 'currency',
-      currency: current.currency || 'PEN',
-      maximumFractionDigits: 0,
-    }).format(Number(current.price));
+    return formatDisplayPrice(current.price, current.currency);
   }
 
   durationLabel(): string {
