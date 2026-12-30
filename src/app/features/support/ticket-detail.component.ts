@@ -276,7 +276,7 @@ import { LucideArrowLeft } from '@lucide/angular';
           </section>
         </aside>
       </div>
-    } @else {
+    } @else if (!loadFailed()) {
       <p>Cargando detalle…</p>
     }`,
   styleUrl: './support.css',
@@ -291,6 +291,7 @@ export class TicketDetailComponent implements OnInit {
   rewardsError = signal('');
   rewardsLoading = signal(false);
   error = signal('');
+  loadFailed = signal(false);
   busy = signal(false);
   id = 0;
   message = '';
@@ -318,7 +319,10 @@ export class TicketDetailComponent implements OnInit {
         this.ticket.set(t);
         this.priority = t.priority;
       },
-      error: (e) => this.error.set(supportError(e)),
+      error: (e) => {
+        this.error.set(supportError(e));
+        this.loadFailed.set(true);
+      },
     });
   }
   loadRewards(page = 0) {
