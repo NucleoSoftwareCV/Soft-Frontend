@@ -1019,7 +1019,7 @@ export class ProfessionalPortalComponent {
       startsAt: occurrence ? this.toLocalInput(occurrence.startsAt) : this.localDateTime(2),
       endsAt: occurrence ? this.toLocalInput(occurrence.endsAt) : this.localDateTime(2, 2),
       capacity: occurrence?.capacity ?? 12,
-      meetingUrl: occurrence?.meetingLink?.meetingUrl ?? 'https://meet.google.com/',
+      meetingUrl: this.savedMeetingUrl(occurrence?.meetingLink?.meetingUrl),
       locationName: occurrence?.location?.name ?? '',
       addressLine1: occurrence?.location?.address ?? '',
       cityId: this.allCities().find(city => city.name === occurrence?.location?.cityName)?.id ?? null,
@@ -1137,7 +1137,7 @@ export class ProfessionalPortalComponent {
       startsAt: this.toLocalInput(occurrence.startsAt),
       endsAt: this.toLocalInput(occurrence.endsAt),
       capacity: occurrence.capacity,
-      meetingUrl: occurrence.meetingLink?.meetingUrl ?? '',
+      meetingUrl: this.savedMeetingUrl(occurrence.meetingLink?.meetingUrl),
       locationName: occurrence.location?.name ?? '',
       address: occurrence.location?.address ?? '',
       cityId: this.allCities().find(city => city.name === occurrence.location?.cityName)?.id ?? null,
@@ -1147,6 +1147,10 @@ export class ProfessionalPortalComponent {
   saveOccurrence(): void {
     const item = this.occurrenceEvent();
     if (!item) return;
+    if (item.event.modality === 'ONLINE' && !this.occurrenceForm.meetingUrl.trim()) {
+      this.failed('Añade el enlace de la sesión online.');
+      return;
+    }
     const request: EventOccurrenceRequest = {
       startsAt: new Date(this.occurrenceForm.startsAt).toISOString(),
       endsAt: new Date(this.occurrenceForm.endsAt).toISOString(),
@@ -1423,7 +1427,7 @@ export class ProfessionalPortalComponent {
       startsAt: this.localDateTime(2),
       endsAt: this.localDateTime(2, 2),
       capacity: 12,
-      meetingUrl: 'https://meet.google.com/',
+      meetingUrl: '',
       locationName: '',
       addressLine1: '',
       cityId: null,
@@ -1455,7 +1459,7 @@ export class ProfessionalPortalComponent {
       startsAt: this.localDateTime(2),
       endsAt: this.localDateTime(2, 2),
       capacity: 12,
-      meetingUrl: 'https://meet.google.com/',
+      meetingUrl: '',
       locationName: '',
       address: '',
       cityId: null,
@@ -1519,6 +1523,11 @@ export class ProfessionalPortalComponent {
       return false;
     }
     return true;
+  }
+
+  /** Antes el formulario venía con la portada de Meet escrita: no es una reunión, así que se pide de nuevo. */
+  private savedMeetingUrl(url?: string | null): string {
+    return !url || /^https:\/\/meet\.google\.com\/?$/.test(url.trim()) ? '' : url;
   }
 
   private toLocalInput(value: string): string {

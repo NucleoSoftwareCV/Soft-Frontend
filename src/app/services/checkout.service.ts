@@ -75,7 +75,7 @@ export interface MyBooking {
   cancellationReason?: string | null;
   /** Enlace de la reunión: solo llega en reservas confirmadas de eventos online. */
   meetingUrl?: string | null;
-  /** El pago se devolvió por completo, aunque la reserva siga confirmada. */
+  /** Se aprobó el reembolso total, aunque la reserva siga confirmada. */
   refunded?: boolean;
 }
 

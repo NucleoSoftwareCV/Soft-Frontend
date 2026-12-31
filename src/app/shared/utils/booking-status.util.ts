@@ -1,13 +1,13 @@
 import { MyBooking } from '../../services/checkout.service';
 
 /** Estado de la reserva tal como lo lee el cliente. */
-export function bookingStatusLabel(booking: Pick<MyBooking, 'status' | 'cancellationCause'>): string {
+export function bookingStatusLabel(booking: Pick<MyBooking, 'status' | 'cancellationCause' | 'refunded'>): string {
   switch (booking.status) {
     case 'PENDING':
     case 'PENDIENTE': return 'Pendiente de aceptación';
     case 'ACEPTADA': return 'Aceptada, pendiente de pago';
     case 'CONFIRMED':
-    case 'CONFIRMADA': return 'Confirmada y pagada';
+    case 'CONFIRMADA': return booking.refunded ? 'Reembolso aprobado' : 'Confirmada y pagada';
     case 'REPROGRAMACION_PROPUESTA': return 'Cambio de horario propuesto';
     case 'CANCELADA':
       if (booking.cancellationCause === 'RECHAZADA') return 'Rechazada';
@@ -25,7 +25,7 @@ export interface BookingIndicator {
 
 /** Aviso para tarjetas y detalle: manda lo que requiere una acción del cliente. */
 export function bookingIndicator(bookings: MyBooking[]): BookingIndicator | null {
-  const seats = (status: string) => bookings.filter((b) => b.status === status).reduce((sum, b) => sum + b.quantity, 0);
+  const seats = (status: string) => bookings.filter((b) => b.status === status && !b.refunded).reduce((sum, b) => sum + b.quantity, 0);
   const withSeats = (text: string, count: number) => (count > 1 ? `${text} (${count} plazas)` : text);
   if (seats('ACEPTADA')) {
     return { status: 'ACEPTADA', text: withSeats('Tu reserva fue aceptada. Completa tu pago', seats('ACEPTADA')) };
