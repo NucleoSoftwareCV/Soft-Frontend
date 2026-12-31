@@ -529,7 +529,7 @@
 .cargar-mas-wrapper {
   display: flex;
   justify-content: center;
-  width: 926.4px;
+  width: 100%;
   height: 40px;
   margin-top: 32px;
   box-sizing: border-box;

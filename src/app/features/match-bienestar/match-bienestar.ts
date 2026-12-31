@@ -39,6 +39,7 @@ export class MatchBienestarComponent implements OnInit {
   // UI State
   readonly categories = signal<CategoryResponse[]>([]);
   readonly loadingCategories = signal(true);
+  readonly categoriesError = signal(false);
   readonly loadingSubmit = signal(false);
   readonly submitSuccess = signal(false);
   readonly submitError = signal<string | null>(null);
@@ -88,8 +89,9 @@ export class MatchBienestarComponent implements OnInit {
     this.loadCategories();
   }
 
-  private loadCategories(): void {
+  loadCategories(): void {
     this.loadingCategories.set(true);
+    this.categoriesError.set(false);
     this.eventosService.getCategorias().subscribe({
       next: (cats) => {
         this.categories.set(cats.filter(c => c.active));
@@ -97,6 +99,7 @@ export class MatchBienestarComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error al cargar categorías para el match:', err);
+        this.categoriesError.set(true);
         this.loadingCategories.set(false);
       }
     });

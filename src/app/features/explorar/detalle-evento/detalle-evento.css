@@ -937,11 +937,11 @@ swiper-slide{
 }
 
 .related-events__arrow--previous {
-  left: -18px;
+  left: -14px;
 }
 
 .related-events__arrow--next {
-  right: -18px;
+  right: -14px;
 }
 
 @media (max-width: 1119px) {

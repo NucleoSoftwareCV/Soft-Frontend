@@ -30,4 +30,13 @@ jobs:
         run: npx ng build
 
       - name: Pruebas unitarias
-        run: npx ng test --watch=false
+        run: npx ng test --watch=false --coverage
+
+      - name: Guardar reporte de cobertura
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: cobertura-frontend
+          path: coverage/
+          if-no-files-found: warn
+          retention-days: 14

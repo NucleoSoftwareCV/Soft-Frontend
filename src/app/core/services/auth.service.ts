@@ -134,6 +134,13 @@ export class AuthService {
     ).pipe(
       tap(response => {
 
+        if (
+          this.currentUser()?.refreshToken !==
+          currentSession.refreshToken
+        ) {
+          return;
+        }
+
         const updatedSession: JwtResponse = {
           ...currentSession,
           token: response.accessToken,
